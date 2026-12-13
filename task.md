@@ -201,3 +201,5 @@ Remaining unchecked items are intentional configuration, live-service verificati
 - [x] Use the approved Bengali tagline in the header and check its exact text in Chrome.
 - [x] Create the private GitHub repository under `praharaj03`.
 - [x] Push the project to `main` and verify the remote commit.
+- [x] Fix the stretched loader portrait on `/stories`. Verify the image itself is a 58 px circle centered inside the 72 px ring on desktop and mobile.
+- [x] Verify the service worker replaces stale cached stylesheets when the site is online.

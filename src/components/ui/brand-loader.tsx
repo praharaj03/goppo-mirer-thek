@@ -25,15 +25,15 @@ export function BrandLoader({
     >
       <span className="brand-loader-circle" aria-hidden="true">
         <span className="brand-loader-ring" />
-        <span className="brand-loader-portrait">
-          <Image
-            src="/images/mir-loader-portrait.jpg"
-            alt=""
-            fill
-            sizes={`${pixels}px`}
-            priority
-          />
-        </span>
+        <Image
+          className="brand-loader-portrait"
+          src="/images/mir-loader-portrait.jpg"
+          alt=""
+          width={pixels}
+          height={pixels}
+          style={{ width: pixels, height: pixels, borderRadius: "50%", objectFit: "cover" }}
+          priority
+        />
       </span>
       {withCaption ? (
         <div className="brand-loader-caption" aria-hidden="true">

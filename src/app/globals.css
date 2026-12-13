@@ -23,16 +23,15 @@ body{font-size:16px;font-family:'Inter','Hind Siliguri',sans-serif}.nav-link{fon
 @media(max-width:760px){.hero-text h2{font-size:41px;max-width:340px;line-height:1.4}.hero-kicker{margin-bottom:34px}.hero-tagline{font-size:17px}.hero-author{font-size:11px;max-width:300px}.cinematic-hero{min-height:480px}.hero-text{padding:25px;width:100%}.hero-actions .button{font-size:12px}.hero-meta{font-size:9px}.hero-vignette{background:linear-gradient(90deg,#080808e8,#080808c0 40%,#08080833),linear-gradient(0deg,#080808f0,transparent 80%)}.welcome-row h1{font-size:26px}.section-heading h2{font-size:21px}.section-heading p{font-size:11px}.story-card-title{font-size:13px}.story-card-info>p{font-size:11px}.story-card-category{font-size:7px}.story-card-bottom>span{font-size:10px}.view-all{font-size:11px}.genre-tile h3{font-size:13px}.genre-tile span{font-size:16px}.editorial-banner{gap:16px}.editorial-banner h2{font-size:24px}.editorial-banner p{font-size:11px}.editorial-banner>div{flex:1;min-width:170px}.editorial-banner>.button{font-size:11px}.author-home h3{font-size:11px}.author-home>div>span{font-size:9px}.quick-escapes>a{font-size:10px}.quick-escapes small{font-size:9px}.site-footer>div{font-size:10px}.site-footer nav{font-size:11px}.catalog-attribution{font-size:10px}.filter-select{font-size:11px}.form-input{font-size:14px}.duration-badge{font-size:8px}.episode-label{font-size:7px}.nav-link{font-size:14px;height:42px}.about-cover{max-width:100%}.section-heading{gap:10px}.detail-info h1{font-size:28px;overflow-wrap:anywhere}.page-heading h1{font-size:30px}}
 .player-video{width:356px;height:200px;min-width:200px;min-height:200px}.has-player .page-content{padding-bottom:255px}.has-player .toast{bottom:255px}
 .navigation-loader{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100;pointer-events:none;border-radius:50%;background:var(--surface)}
-.brand-loader{--loader-size:110px;--loader-inset:9px;--loader-stroke:2px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center}
-.brand-loader-circle{position:relative;display:block;width:var(--loader-size);height:var(--loader-size);flex-shrink:0;border-radius:50%}
+.brand-loader{--loader-size:110px;--loader-stroke:2px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center}
+.brand-loader-circle{position:relative;display:grid;place-items:center;width:var(--loader-size);height:var(--loader-size);flex-shrink:0;border-radius:50%}
 .brand-loader-ring{position:absolute;inset:0;border:var(--loader-stroke) solid color-mix(in srgb,var(--gold) 18%,transparent);border-top-color:var(--gold);border-right-color:var(--gold);border-radius:50%;animation:brand-loader-orbit 1.4s linear infinite}
-.brand-loader-portrait{position:absolute;inset:var(--loader-inset);border-radius:50%;overflow:hidden;border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);background:var(--surface)}
-.brand-loader-portrait img{object-fit:cover}
+.brand-loader-portrait{border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);background:var(--surface)}
 .brand-loader-caption p{font-family:'Tiro Bangla',serif;font-size:22px;line-height:1.8;color:var(--text)}
 .brand-loader-caption>span{display:block;font-size:12px;color:var(--muted);margin-top:7px;letter-spacing:.2px}
-.brand-loader-xs{--loader-size:26px;--loader-inset:3px;--loader-stroke:1px;gap:0}
-.brand-loader-sm{--loader-size:40px;--loader-inset:4px;--loader-stroke:1.5px;gap:10px}
-.brand-loader-md{--loader-size:72px;--loader-inset:7px;gap:18px}
+.brand-loader-xs{--loader-size:26px;--loader-stroke:1px;gap:0}
+.brand-loader-sm{--loader-size:40px;--loader-stroke:1.5px;gap:10px}
+.brand-loader-md{--loader-size:72px;gap:18px}
 .brand-loader-md .brand-loader-caption p{font-size:18px}
 .brand-loader-panel{display:grid;place-items:center}
 @keyframes brand-loader-orbit{to{transform:rotate(360deg)}}
