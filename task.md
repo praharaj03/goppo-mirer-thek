@@ -200,4 +200,4 @@ Remaining unchecked items are intentional configuration, live-service verificati
 - [x] Verify the loader’s size, center position and dismissal during slow desktop and mobile navigation.
 - [x] Use the approved Bengali tagline in the header and check its exact text in Chrome.
 - [x] Create the private GitHub repository under `praharaj03`.
-- [ ] Push the project to `main` and verify the remote commit.
+- [x] Push the project to `main` and verify the remote commit.
