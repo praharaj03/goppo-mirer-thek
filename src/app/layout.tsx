@@ -4,10 +4,15 @@ import { getCatalog } from "@/lib/catalog";
 import { Providers } from "@/components/providers";
 import { Shell } from "@/components/shell";
 import "./globals.css";
-const base=process.env.NEXT_PUBLIC_SITE_URL||"http://localhost:3000";
+import { siteOrigin } from "@/lib/seo";
 export const dynamic="force-dynamic";
-const baseMetadata: Metadata={metadataBase:new URL(base),title:{default:"Goppo Mir-er Thek — A world within words",template:"%s · Goppo Mir-er Thek"},description:"কিছু ভয়, কিছু রহস্য, কিছু হাসি, কিছু প্রেম — গপ্পো মীরের ঠেক। Discover Bengali audio stories by Mir Afsar Ali in an independent fan-made literary library.",applicationName:"Goppo Mir-er Thek",manifest:"/manifest.webmanifest",icons:{icon:"/icon.svg",apple:"/icon-192.png"},openGraph:{type:"website",locale:"bn_IN",siteName:"Goppo Mir-er Thek",images:[{url:"/images/midnight-mansion.png",width:1536,height:1024,alt:"A world within words"}]},twitter:{card:"summary_large_image"}};
-export async function generateMetadata():Promise<Metadata>{const {site}=await getCatalog();const title=site?.title||"Goppo Mir-er Thek";return {...baseMetadata,title:{default:`${title} — A world within words`,template:`%s · ${title}`},alternates:{canonical:"/"}};}
+export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin),
+  title: { default: "Goppo Mir-er Thek", template: "%s · Goppo Mir-er Thek" },
+  applicationName: "Goppo Mir-er Thek", manifest: "/manifest.webmanifest",
+  icons: { icon: "/icon.svg", apple: "/icon-192.png" },
+  ...(process.env.VERCEL_ENV === "preview" ? { robots: { index: false, follow: false } } : {}),
+};
 export const viewport:Viewport={width:"device-width",initialScale:1,themeColor:"#111310"};
 export default async function RootLayout({children}:{children:React.ReactNode}){
  const catalog=await getCatalog(),authEnabled=Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY&&process.env.CLERK_SECRET_KEY);

@@ -1,6 +1,26 @@
 import type { MetadataRoute } from "next";
 import { getCatalog } from "@/lib/catalog";
-import { genres } from "@/lib/editorial";
+import { catalogGenres } from "@/lib/editorial";
+import { publicPages, publicProfiles, siteOrigin } from "@/lib/seo";
 import { slugify } from "@/lib/utils";
-export const revalidate=3600;
-export default async function sitemap():Promise<MetadataRoute.Sitemap>{const base=process.env.NEXT_PUBLIC_SITE_URL||"http://localhost:3000",{stories}=await getCatalog();return [...["","/explore","/stories","/genres","/authors","/artists","/characters","/playlists","/latest","/statistics","/calendar","/about","/contact","/privacy","/terms"].map(route=>({url:`${base}${route}`,changeFrequency:"weekly" as const,priority:route?0.7:1})),...stories.map(s=>({url:`${base}/story/${s.slug}`,changeFrequency:"weekly" as const,priority:.8})),...genres.map(g=>({url:`${base}/genre/${g.slug}`,priority:.6})),...[...new Set(stories.map(s=>s.author).filter(a=>a!=="Credits in original description"))].map(a=>({url:`${base}/author/${slugify(a)}`,priority:.6}))];}
+
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const catalog = await getCatalog();
+  const paths = new Set(Object.keys(publicPages).map(key => "/" + key));
+  function add(kind: string, slug: string) {
+    if (slug) paths.add(`/${kind}/${encodeURIComponent(slug)}`);
+  }
+  for (const story of catalog.stories) {
+    add("story", story.slug);
+    if (story.series) add("series", slugify(story.series));
+  }
+  for (const series of catalog.resources?.series || []) add("series", series.slug);
+  for (const genre of catalogGenres(catalog.resources)) add("genre", genre.slug);
+  for (const kind of ["authors", "artists", "characters"] as const) {
+    for (const profile of publicProfiles(catalog, kind)) add(kind.slice(0, -1), profile.slug);
+  }
+  for (const playlist of catalog.playlists) add("playlist", playlist.id);
+  return Array.from(paths, path => ({ url: new URL(path, siteOrigin).href }));
+}

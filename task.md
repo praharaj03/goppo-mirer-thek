@@ -203,3 +203,11 @@ Remaining unchecked items are intentional configuration, live-service verificati
 - [x] Push the project to `main` and verify the remote commit.
 - [x] Fix the stretched loader portrait on `/stories`. Verify the image itself is a 58 px circle centered inside the 72 px ring on desktop and mobile.
 - [x] Verify the service worker replaces stale cached stylesheets when the site is online.
+
+## Search engine optimization
+
+- [x] Add public-page descriptions and sharing cards, and align story ID aliases and structured data with the canonical story URL.
+- [x] Include public stories, series, genres, profiles and official playlists in the sitemap. Mark internal searches and personal pages as noindex.
+- [x] Fix three Bengali story URLs that returned 404 and add a regression check.
+- [x] Verify all 184 current sitemap URLs against the local production build for HTTP 200, self-referencing canonicals and indexability.
+- [ ] Verify the public production domain in Google Search Console and submit its sitemap after deployment.
