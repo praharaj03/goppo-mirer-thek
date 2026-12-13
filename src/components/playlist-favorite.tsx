@@ -1,0 +1,4 @@
+"use client";
+import { Heart } from "lucide-react";
+import { useLibrary,useNotice } from "@/lib/store";
+export function PlaylistFavorite({id,name}:{id:string;name:string}){const saved=useLibrary(s=>s.data.favoritePlaylists.includes(id));return <button className={`icon-button ${saved?"gold":""}`} aria-label={`${saved?"Unfavorite":"Favorite"} playlist ${name}`} onClick={()=>{useLibrary.getState().toggle("favoritePlaylists",id);useNotice.getState().show(saved?"Playlist removed from saved shelves.":"Playlist saved in your library.");}}><Heart size={16} fill={saved?"currentColor":"none"}/></button>;}

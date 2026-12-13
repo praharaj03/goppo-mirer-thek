@@ -1,0 +1,5 @@
+"use client";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+import type { Story } from "@/lib/types";
+import { number } from "@/lib/utils";
+export default function RankingChart({stories,metric}:{stories:Story[];metric:"views"|"likes"|"comments"}){const values=stories.map(s=>({name:s.title.length>19?s.title.slice(0,18)+"…":s.title,value:s[metric]}));return <div className="chart-panel"><ResponsiveContainer width="100%" height="100%"><BarChart data={values} layout="vertical" margin={{top:10,right:15,left:0,bottom:10}}><CartesianGrid stroke="var(--border)" horizontal={false}/><XAxis type="number" tickFormatter={v=>number(v)} stroke="var(--muted)" fontSize={10} axisLine={false} tickLine={false}/><YAxis type="category" dataKey="name" width={125} stroke="var(--muted)" fontSize={10} axisLine={false} tickLine={false}/><Tooltip cursor={{fill:"#d4af370a"}} contentStyle={{background:"var(--surface)",border:"1px solid var(--border)",borderRadius:6,fontSize:12}} formatter={v=>number(Number(v))}/><Bar dataKey="value" fill="var(--gold)" radius={[0,3,3,0]} barSize={15}/></BarChart></ResponsiveContainer></div>;}

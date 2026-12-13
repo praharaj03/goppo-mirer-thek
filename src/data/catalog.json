@@ -1,0 +1,1042 @@
+{
+  "verifiedAt": "2026-12-13",
+  "description": "Public reference catalog. Statistics intentionally excluded. YouTube Data API is the production synchronization source.",
+  "stories": [
+    {
+      "id": "m9s3-4fbOpQ",
+      "title": "Inak By Amrita Koner | Mir | Anujoy | Rituparna | Sankari | Anuran | GMT Originals | EP 213",
+      "artists": [
+        "Mir",
+        "Anujoy",
+        "Rituparna",
+        "Sankari",
+        "Anuran"
+      ],
+      "duration": 9609,
+      "publishedAt": "2026-11-28T00:00:00.000Z",
+      "episode": 213,
+      "format": "other",
+      "source": "https://www.youtube.com/watch?v=m9s3-4fbOpQ"
+    },
+    {
+      "id": "T1C879hLa9w",
+      "title": "Sobai Gache Bone By Sayak Aman | Mir | Rituparna | Papiya | Shovan | Rounak | #GoppoMirerThek EP 212",
+      "artists": [
+        "Mir",
+        "Rituparna",
+        "Papiya",
+        "Shovan",
+        "Rounak"
+      ],
+      "duration": 7364,
+      "publishedAt": "2026-11-21T00:00:00.000Z",
+      "episode": 212,
+      "format": "story",
+      "source": "https://www.youtube.com/watch?v=T1C879hLa9w"
+    },
+    {
+      "id": "rMyHTWdSFwE",
+      "title": "Ke Prothom Kache Esechi By Souvik Chakraborty | Mir | Deep | Shovan | #GoppoMirerThek EP 210",
+      "artists": [
+        "Mir",
+        "Deep",
+        "Shovan"
+      ],
+      "duration": 8282,
+      "publishedAt": "2026-11-07T00:00:00.000Z",
+      "episode": 210,
+      "format": "story",
+      "source": "https://www.youtube.com/watch?v=rMyHTWdSFwE"
+    },
+    {
+      "id": "G2XIYSB1pLw",
+      "title": "Derso Khokar Kando By Hemendra Kumar Ray | Mir | Deep Kaizar | Aikayan | #GoppoMirerThek EP 211",
+      "artists": [
+        "Mir",
+        "Deep Kaizar",
+        "Aikayan"
+      ],
+      "duration": 6290,
+      "publishedAt": "2026-11-14T00:00:00.000Z",
+      "episode": 211,
+      "format": "story",
+      "source": "https://www.youtube.com/watch?v=G2XIYSB1pLw"
+    },
+    {
+      "id": "aVqssvdo0JY",
+      "title": "Prabalpanjar By Kaushik Majumdar | Mir | Deep | Rajat | Deep Kaizar | GMT Originals | EP 209",
+      "artists": [
+        "Mir",
+        "Deep",
+        "Rajat",
+        "Deep Kaizar"
+      ],
+      "duration": 15934,
+      "publishedAt": "2026-10-31T00:00:00.000Z",
+      "episode": 209,
+      "format": "other",
+      "source": "https://www.youtube.com/watch?v=aVqssvdo0JY"
+    },
+    {
+      "id": "W-PkEUuZHPw",
+      "title": "Sarolakkho Home By Rajshekhar Basu (Parashuram) | Mir | Deep Kaizar | Anujoy | #GMTShorts EP 41",
+      "artists": [
+        "Mir",
+        "Deep Kaizar",
+        "Anujoy"
+      ],
+      "duration": 1940,
+      "publishedAt": "2026-11-29T00:00:00.000Z",
+      "episode": 41,
+      "format": "short",
+      "source": "https://www.youtube.com/watch?v=W-PkEUuZHPw"
+    },
+    {
+      "id": "1bXgTpk8V6c",
+      "title": "Inquisition Part 1 By Avik Sarkar | Mir | Sudip | Deep Kaizar | Gourab | #GoppoMirerThek EP 207",
+      "artists": [
+        "Mir",
+        "Sudip",
+        "Deep Kaizar",
+        "Gourab"
+      ],
+      "duration": 8546,
+      "publishedAt": "2026-10-17T00:00:00.000Z",
+      "episode": 207,
+      "format": "story",
+      "source": "https://www.youtube.com/watch?v=1bXgTpk8V6c"
+    },
+    {
+      "id": "zCbrDypevJI",
+      "title": "Aranyak Part 1 By Bibhutibhushan Bandyopadhyay",
+      "artists": [],
+      "duration": 11276,
+      "publishedAt": "2025-04-05T00:00:00.000Z",
+      "episode": 1,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "FSJ2-8F3LAE",
+      "title": "Charitraheen Part 1 By Sarat Chandra Chattopadhyay",
+      "artists": [],
+      "duration": 12417,
+      "publishedAt": "2026-07-11T00:00:00.000Z",
+      "episode": 1,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "I8XSnStTcgE",
+      "title": "Dan Protidan By Rabindranath Tagore | Mir | Anuran | Dibyendu | Rituparna | #GMTShorts EP 40",
+      "artists": [
+        "Mir",
+        "Anuran",
+        "Dibyendu",
+        "Rituparna"
+      ],
+      "duration": 1288,
+      "publishedAt": "2026-11-22T00:00:00.000Z",
+      "episode": 40,
+      "format": "short",
+      "source": "https://www.youtube.com/watch?v=I8XSnStTcgE"
+    },
+    {
+      "id": "uxHB-fEZqFg",
+      "title": "Chiriyakhana",
+      "artists": [],
+      "duration": 11051,
+      "publishedAt": "2023-12-23T00:00:00.000Z",
+      "episode": 50,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "fxDFk6qKsHs",
+      "title": "Parineeta By Sarat Chandra Chattopadhyay",
+      "artists": [],
+      "duration": 7698,
+      "publishedAt": "2024-08-03T00:00:00.000Z",
+      "episode": 82,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "cMy63zEbB_s",
+      "title": "Taranath Tantrik o Panchamundi-r Asan",
+      "artists": [],
+      "duration": 3475,
+      "publishedAt": "2023-08-26T00:00:00.000Z",
+      "episode": 33,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "mad5Uf4dels",
+      "title": "Taranather Bramhastra By Tathagata Banerjee",
+      "artists": [],
+      "duration": 7014,
+      "publishedAt": "2025-08-02T00:00:00.000Z",
+      "episode": 137,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "uPygFIzXCAc",
+      "title": "Debdas",
+      "artists": [],
+      "duration": 9979,
+      "publishedAt": "2023-09-16T00:00:00.000Z",
+      "episode": 36,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "fSIpjSY2fMc",
+      "title": "Ivanhoe Part 1 By Sir Walter Scott | Mir | Deep | Satyam | Deep Kaizar | #GoppoMirerThek EP 215",
+      "artists": [
+        "Mir",
+        "Deep",
+        "Satyam",
+        "Deep Kaizar"
+      ],
+      "duration": 12626,
+      "publishedAt": "2026-12-12T00:00:00.000Z",
+      "episode": 215,
+      "format": "story",
+      "source": "https://www.youtube.com/watch?v=fSIpjSY2fMc"
+    },
+    {
+      "id": "EIGevTh1Jro",
+      "title": "Haraner Natjamai By Manik Bandopadhyay | Mir | Papiya | Rituparna | Anuran | #GMTShorts EP 42",
+      "artists": [
+        "Mir",
+        "Papiya",
+        "Rituparna",
+        "Anuran"
+      ],
+      "duration": 1747,
+      "publishedAt": "2026-12-06T00:00:00.000Z",
+      "episode": 42,
+      "format": "short",
+      "source": "https://www.youtube.com/watch?v=EIGevTh1Jro"
+    },
+    {
+      "id": "5uVeW-kTTfc",
+      "title": "Kochi Sangsad By Rajshekhar Basu (Parashuram) | Mir | Anujoy | Maitrayee | Papiya | #GMTShorts EP 39",
+      "artists": [
+        "Mir",
+        "Anujoy",
+        "Maitrayee",
+        "Papiya"
+      ],
+      "duration": 2464,
+      "publishedAt": "2026-11-15T00:00:00.000Z",
+      "episode": 39,
+      "format": "short",
+      "source": "https://www.youtube.com/watch?v=5uVeW-kTTfc"
+    },
+    {
+      "id": "7crhOVl3d4k",
+      "title": "GMT Horror Special | Part 1 | Mir Afsar Ali | #GoppoMirerThek",
+      "artists": [
+        "Mir Afsar Ali"
+      ],
+      "duration": 33527,
+      "publishedAt": "2026-11-13T00:00:00.000Z",
+      "episode": null,
+      "format": "story",
+      "source": "https://www.youtube.com/watch?v=7crhOVl3d4k"
+    },
+    {
+      "id": "RVNLXItRT8A",
+      "title": "Shathe Shathyang By Charu Bandopadhyay | Mir | Anuran | Dipankar | Dibyendu | #GMTShorts EP 38",
+      "artists": [
+        "Mir",
+        "Anuran",
+        "Dipankar",
+        "Dibyendu"
+      ],
+      "duration": 830,
+      "publishedAt": "2026-11-08T00:00:00.000Z",
+      "episode": 38,
+      "format": "short",
+      "source": "https://www.youtube.com/watch?v=RVNLXItRT8A"
+    },
+    {
+      "id": "JYX8pbJfABA",
+      "title": "Shilpi By Manik Bandopadhyay | Mir | Durbar | Rounak | Anuran | Rituparna | #GMTShorts EP 37",
+      "artists": [
+        "Mir",
+        "Durbar",
+        "Rounak",
+        "Anuran",
+        "Rituparna"
+      ],
+      "duration": 1348,
+      "publishedAt": "2026-11-01T00:00:00.000Z",
+      "episode": 37,
+      "format": "short",
+      "source": "https://www.youtube.com/watch?v=JYX8pbJfABA"
+    },
+    {
+      "id": "_vfHXX19beQ",
+      "title": "Pujar Bhoot By Troilokyanath Mukhopadhyay | Mir | Shovan | Papiya | Godhuli | #GMTShorts EP 36",
+      "artists": [
+        "Mir",
+        "Shovan",
+        "Papiya",
+        "Godhuli"
+      ],
+      "duration": 2124,
+      "publishedAt": "2026-10-25T00:00:00.000Z",
+      "episode": 36,
+      "format": "short",
+      "source": "https://www.youtube.com/watch?v=_vfHXX19beQ"
+    },
+    {
+      "id": "SFG_khn-2zY",
+      "title": "Inquisition 2nd & Final Part By Avik Sarkar | Mir | Sudip | Deep Kaizar | #GoppoMirerThek EP 208",
+      "artists": [
+        "Mir",
+        "Sudip",
+        "Deep Kaizar"
+      ],
+      "duration": 8522,
+      "publishedAt": "2026-10-24T00:00:00.000Z",
+      "episode": 208,
+      "format": "story",
+      "source": "https://www.youtube.com/watch?v=SFG_khn-2zY"
+    },
+    {
+      "id": "1tzn0O-FMZw",
+      "title": "Mahamaya By Rabindranath Tagore | Mir Afsar Ali | Rounak | Rituparna | Argha | #GMTShorts EP 35",
+      "artists": [
+        "Mir Afsar Ali",
+        "Rounak",
+        "Rituparna",
+        "Argha"
+      ],
+      "duration": 1386,
+      "publishedAt": "2026-10-18T00:00:00.000Z",
+      "episode": 35,
+      "format": "short",
+      "source": "https://www.youtube.com/watch?v=1tzn0O-FMZw"
+    },
+    {
+      "id": "89s6_9mOLEI",
+      "title": "Debi By Prabhat Kumar Mukhopadhyay | Mir | Durbar | Godhuli | Sankari | Maitrayee | #GMTShorts EP 34",
+      "artists": [
+        "Mir",
+        "Durbar",
+        "Godhuli",
+        "Sankari",
+        "Maitrayee"
+      ],
+      "duration": 2407,
+      "publishedAt": "2026-10-11T00:00:00.000Z",
+      "episode": 34,
+      "format": "short",
+      "source": "https://www.youtube.com/watch?v=89s6_9mOLEI"
+    },
+    {
+      "id": "fSFQ1aa7kBQ",
+      "title": "Unopanchas No. Mess By Birendra Krishna Bhadra | Mir | Shovan | Durbar | #GoppoMirerThek EP 206",
+      "artists": [
+        "Mir",
+        "Shovan",
+        "Durbar"
+      ],
+      "duration": 5999,
+      "publishedAt": "2026-10-10T00:00:00.000Z",
+      "episode": 206,
+      "format": "story",
+      "source": "https://www.youtube.com/watch?v=fSFQ1aa7kBQ"
+    },
+    {
+      "id": "qGjBducaJGY",
+      "title": "Aparajito Part 1 By Bibhutibhusan Bandopadhyay",
+      "artists": [],
+      "duration": 14227,
+      "publishedAt": "2026-05-02T00:00:00.000Z",
+      "episode": 1,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "oWtc4nWjlkE",
+      "title": "Lady Daktar By Prabhat Kumar Mukhopadhyay | Mir | Anujoy | Rituparna | #GoppoMirerThek EP 205",
+      "artists": [
+        "Mir",
+        "Anujoy",
+        "Rituparna"
+      ],
+      "duration": 4281,
+      "publishedAt": "2026-10-03T00:00:00.000Z",
+      "episode": 205,
+      "format": "story",
+      "source": "https://www.youtube.com/watch?v=oWtc4nWjlkE"
+    },
+    {
+      "id": "sAE4jr9bzws",
+      "title": "Ekannabarti By Manik Bandopadhyay",
+      "artists": [],
+      "duration": 1863,
+      "publishedAt": "2026-05-03T00:00:00.000Z",
+      "episode": 12,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "0l-ewF7fy7A",
+      "title": "Adarsha Hindu Hotel Part 1 by Bibhutibhushan Bandopadhyay",
+      "artists": [],
+      "duration": 9204,
+      "publishedAt": "2024-09-28T00:00:00.000Z",
+      "episode": 1,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "_Ti5rfJsXgM",
+      "title": "শেষপর্যন্ত রামের সুমতি হল কি? #GoppoMirerThek Episode 17",
+      "artists": [],
+      "duration": 5517,
+      "publishedAt": "2023-05-06T00:00:00.000Z",
+      "episode": 17,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "nhtEWf_sUIQ",
+      "title": "Adarsha Hindu Hotel Part 2 by Bibhutibhushan Bandopadhyay",
+      "artists": [],
+      "duration": 8050,
+      "publishedAt": "2024-10-05T00:00:00.000Z",
+      "episode": 2,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "0zCag8UQroY",
+      "title": "Srikanta O Rajlakshmi Part 1",
+      "artists": [],
+      "duration": 4868,
+      "publishedAt": "2023-07-29T00:00:00.000Z",
+      "episode": 29,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "y4R5AOyuIyM",
+      "title": "Mahasindhur Opar Theke (Madhya Parba) 2nd & Final Part By Souvik Chakraborty",
+      "artists": [],
+      "duration": 20009,
+      "publishedAt": "2026-02-14T00:00:00.000Z",
+      "episode": 172,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "HtCaLQVcNDY",
+      "title": "Bhairab Tantrik er Golpo",
+      "artists": [],
+      "duration": 2333,
+      "publishedAt": "2024-03-09T00:00:00.000Z",
+      "episode": 61,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "PM6Td_Apcss",
+      "title": "Kauriburir Mandir Part 1 by Avik Sarkar",
+      "artists": [],
+      "duration": 8587,
+      "publishedAt": "2024-06-22T00:00:00.000Z",
+      "episode": 1,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "vLdK9tRP2UY",
+      "title": "Tinti Kaaker Golpo – Taradas Bandopadhyay #GoppoMirerThek Episode 23",
+      "artists": [],
+      "duration": 2333,
+      "publishedAt": "2023-06-17T00:00:00.000Z",
+      "episode": 23,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "HG9hkVzS9TY",
+      "title": "Debalrajar Garh By Avik Sarkar",
+      "artists": [],
+      "duration": 18371,
+      "publishedAt": "2026-01-31T00:00:00.000Z",
+      "episode": 170,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "FTy9TNWO5NU",
+      "title": "Kaakchokkhu By Avik Sarkar",
+      "artists": [],
+      "duration": 10072,
+      "publishedAt": "2025-05-31T00:00:00.000Z",
+      "episode": 127,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "vQcW_Ac9JwI",
+      "title": "হলুদ পুড়লে আত্মাও নাকি ভয় পায়? #GoppoMirerThek - Episode 15",
+      "artists": [],
+      "duration": 3029,
+      "publishedAt": "2023-04-22T00:00:00.000Z",
+      "episode": 15,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "jH1t17gdAVs",
+      "title": "Ripur Aborte By Somaja Das | Mir | Saoli | Anujoy | Godhuli | Papiya | #GoppoMirerThek EP 203",
+      "artists": [
+        "Mir",
+        "Saoli",
+        "Anujoy",
+        "Godhuli",
+        "Papiya"
+      ],
+      "duration": 4926,
+      "publishedAt": "2026-09-19T00:00:00.000Z",
+      "episode": 203,
+      "format": "story",
+      "source": "https://www.youtube.com/watch?v=jH1t17gdAVs"
+    },
+    {
+      "id": "K-NRDwGvVNo",
+      "title": "Ekmukhi Ruddrakhho By Samaresh Majumdar",
+      "artists": [],
+      "duration": 8117,
+      "publishedAt": "2025-06-21T00:00:00.000Z",
+      "episode": 130,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "EA9dsxTycUU",
+      "title": "Amrito-dweep by Hemendra Kumar Ray",
+      "artists": [],
+      "duration": 4903,
+      "publishedAt": "2024-07-06T00:00:00.000Z",
+      "episode": 78,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "BLcV01bpLnU",
+      "title": "Blue Flower 1- Part 1 By Abhik Arjun Dutta",
+      "artists": [],
+      "duration": 6596,
+      "publishedAt": "2025-07-05T00:00:00.000Z",
+      "episode": 1,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "mxHzT53rOcY",
+      "title": "Blue Flower 2 By Abhik Arjun Dutta",
+      "artists": [],
+      "duration": 15375,
+      "publishedAt": "2025-12-13T00:00:00.000Z",
+      "episode": 163,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "DVH9CUuioTY",
+      "title": "Sherlock Holmes & The Sign of the Four Part 1",
+      "artists": [],
+      "duration": 5314,
+      "publishedAt": "2023-09-30T00:00:00.000Z",
+      "episode": 38,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "C0JLHgiUXVs",
+      "title": "Sherlock Holmes & The Problem of Thor Bridge #GoppoMirerThek Episode 22",
+      "artists": [],
+      "duration": 3991,
+      "publishedAt": "2023-06-10T00:00:00.000Z",
+      "episode": 22,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "DsF1Zoxa1F4",
+      "title": "Mir, Somak, Anindya",
+      "artists": [],
+      "duration": 7722,
+      "publishedAt": "2024-09-07T00:00:00.000Z",
+      "episode": 1,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "0Q4-2RO3Wq0",
+      "title": "Sherlock Holmes & The Adventure of The Gloria Scott",
+      "artists": [],
+      "duration": 2867,
+      "publishedAt": "2024-06-15T00:00:00.000Z",
+      "episode": 75,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "vBde3Xq_mVc",
+      "title": "Wool-er Knata Part 1",
+      "artists": [],
+      "duration": 4802,
+      "publishedAt": "2023-10-28T00:00:00.000Z",
+      "episode": 42,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "jEROMpYqtN4",
+      "title": "Dracular Sondhane Arjun By Samaresh Majumdar",
+      "artists": [],
+      "duration": 12900,
+      "publishedAt": "2024-08-31T00:00:00.000Z",
+      "episode": 88,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "fBvwfG7hA6E",
+      "title": "Neelbasana Sundori By Panchkari Dey",
+      "artists": [],
+      "duration": 13307,
+      "publishedAt": "2024-07-20T00:00:00.000Z",
+      "episode": 80,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "z4S3fVtyCFc",
+      "title": "Haradhaner Doshti Chhele By Suparna Chatterjee",
+      "artists": [],
+      "duration": 9765,
+      "publishedAt": "2025-08-30T00:00:00.000Z",
+      "episode": 148,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "W-WQZvkwGhM",
+      "title": "Bibaher Biggapon By Prabhat Kumar Mukhopadhyay",
+      "artists": [],
+      "duration": 1618,
+      "publishedAt": "2026-07-05T00:00:00.000Z",
+      "episode": 20,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "1p19lrd_aK4",
+      "title": "Akrur Sangbad by Rajshekhar Basu (Parashuram)",
+      "artists": [],
+      "duration": 1917,
+      "publishedAt": "2024-05-18T00:00:00.000Z",
+      "episode": 71,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "iqhPrFhrIOc",
+      "title": "Ananda Mistri By Rajshekhar Basu (Parashuram) | Mir | Shovan | Rounak | #GMTShorts EP 31",
+      "artists": [
+        "Mir",
+        "Shovan",
+        "Rounak"
+      ],
+      "duration": 1113,
+      "publishedAt": "2026-09-20T00:00:00.000Z",
+      "episode": 31,
+      "format": "short",
+      "source": "https://www.youtube.com/watch?v=iqhPrFhrIOc"
+    },
+    {
+      "id": "TzAz6pz32jI",
+      "title": "Bhoot Na Chor By Prabhat Kumar Mukhopadhyay",
+      "artists": [],
+      "duration": 1736,
+      "publishedAt": "2026-08-30T00:00:00.000Z",
+      "episode": 28,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "m-Qpqb7xIhg",
+      "title": "Birinchibaba By Rajshekhar Basu (Parashuram)",
+      "artists": [],
+      "duration": 3223,
+      "publishedAt": "2025-10-04T00:00:00.000Z",
+      "episode": 153,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "nICXtaOxmxE",
+      "title": "Kolke Kashi",
+      "artists": [],
+      "duration": 2381,
+      "publishedAt": "2023-07-01T00:00:00.000Z",
+      "episode": 25,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "sU6Qk9xeh5Y",
+      "title": "কাশীনাথের পুনর্জন্ম কোন বংশে হল? #GoppoMirerThek Episode 12",
+      "artists": [],
+      "duration": 2235,
+      "publishedAt": "2023-04-01T00:00:00.000Z",
+      "episode": 12,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "T7h5JPm0880",
+      "title": "Krittibash Khun",
+      "artists": [],
+      "duration": 5167,
+      "publishedAt": "2023-09-02T00:00:00.000Z",
+      "episode": 34,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "idGcxUIGk-8",
+      "title": "Chikitsa Sankat By Rajshekhar Basu (Parashuram)",
+      "artists": [],
+      "duration": 1467,
+      "publishedAt": "2025-07-01T00:00:00.000Z",
+      "episode": 132,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "RhS04b8IzlU",
+      "title": "Dakshinray By Rajshekhar Basu (Parashuram)",
+      "artists": [],
+      "duration": 1944,
+      "publishedAt": "2026-09-13T00:00:00.000Z",
+      "episode": 30,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "9pkzWtN7f7I",
+      "title": "Harshabardhan O Gobordhan",
+      "artists": [],
+      "duration": 2008,
+      "publishedAt": "2023-12-16T00:00:00.000Z",
+      "episode": 49,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "DDHDXyVU0rc",
+      "title": "Hantarak Naradanab By Hemendra Kumar Ray",
+      "artists": [],
+      "duration": 3846,
+      "publishedAt": "2025-11-01T00:00:00.000Z",
+      "episode": 157,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "oK6IbT-yMOE",
+      "title": "Raghu Dakat O Raymollo",
+      "artists": [],
+      "duration": 7894,
+      "publishedAt": "2024-02-10T00:00:00.000Z",
+      "episode": 57,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "wBdQJCdFgq4",
+      "title": "Sundarbone Saat Bochhor by Bibhutibhushan Bandopadhyay",
+      "artists": [],
+      "duration": 6346,
+      "publishedAt": "2024-07-13T00:00:00.000Z",
+      "episode": 79,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "9r8fKfROVzc",
+      "title": "Kalo Cheetahr Photograph by Samaresh Majumdar",
+      "artists": [],
+      "duration": 12163,
+      "publishedAt": "2024-05-25T00:00:00.000Z",
+      "episode": 72,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "jfL3dNM_fPk",
+      "title": "Operation Blue Wings Part 1 By Abhik Arjun Dutta",
+      "artists": [],
+      "duration": 15604,
+      "publishedAt": "2026-08-15T00:00:00.000Z",
+      "episode": 1,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "Mn2J6jY_6mA",
+      "title": "Sharadindu Bandyopadhyay",
+      "artists": [],
+      "duration": 8775,
+      "publishedAt": "2024-04-13T00:00:00.000Z",
+      "episode": 1,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "7vp_3S3tkBc",
+      "title": "Anandamath Part 1",
+      "artists": [],
+      "duration": 6020,
+      "publishedAt": "2023-08-12T00:00:00.000Z",
+      "episode": 31,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "ZMYsWq7qtg0",
+      "title": "Pather Dabi Part 1",
+      "artists": [],
+      "duration": 7057,
+      "publishedAt": "2024-01-27T00:00:00.000Z",
+      "episode": 55,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "z8YK9AAXmsQ",
+      "title": "Sharadindu Bandyopadhyay",
+      "artists": [],
+      "duration": 7704,
+      "publishedAt": "2024-04-20T00:00:00.000Z",
+      "episode": 2,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "tbDYjCw0Oj0",
+      "title": "Pather Dabi Part 2",
+      "artists": [],
+      "duration": 9464,
+      "publishedAt": "2024-02-03T00:00:00.000Z",
+      "episode": 56,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "S0FZYe4UCro",
+      "title": "Anandamath Part 2",
+      "artists": [],
+      "duration": 5347,
+      "publishedAt": "2023-08-19T00:00:00.000Z",
+      "episode": 32,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "c_gwFw_PGgQ",
+      "title": "Azizun By Amrita Koner",
+      "artists": [],
+      "duration": 5331,
+      "publishedAt": "2025-09-06T00:00:00.000Z",
+      "episode": 149,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "LX_Kosw96QE",
+      "title": "Panchanader Teere Part 1 By Hemendra Kumar Ray",
+      "artists": [],
+      "duration": 2629,
+      "publishedAt": "2024-08-15T00:00:00.000Z",
+      "episode": 1,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "kkhYtoFtAgY",
+      "title": "Panchanader Teere Part 3 By Hemendra Kumar Ray",
+      "artists": [],
+      "duration": 3222,
+      "publishedAt": "2024-08-17T00:00:00.000Z",
+      "episode": 3,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "SZj9UwWbVdI",
+      "title": "Chandimangal: ByadhRaja-r Upakhyan Part 1 By Kabikankan Mukundaram",
+      "artists": [],
+      "duration": 8932,
+      "publishedAt": "2026-04-18T00:00:00.000Z",
+      "episode": 1,
+      "format": "story",
+      "source": "https://moodkolkata.com/channels/mir-afsar-ali"
+    },
+    {
+      "id": "ansPvNx5MeQ",
+      "title": "Budhor Maa-er Mrityu By Bibhutibhushan Bandopadhyay | Mir | Papiya | Anuran | #GMTShorts EP 43",
+      "artists": [
+        "Mir",
+        "Papiya",
+        "Anuran"
+      ],
+      "duration": 2345,
+      "publishedAt": "",
+      "episode": 43,
+      "format": "short",
+      "source": "https://www.youtube.com/watch?v=ansPvNx5MeQ"
+    },
+    {
+      "id": "Y5JnAQJf3ZQ",
+      "title": "Jwaragni By Tamoghna Naskar | Mir | Anujoy | Sumit | Rounak | Shovan | #GoppoMirerThek EP 214",
+      "artists": [
+        "Mir",
+        "Anujoy",
+        "Sumit",
+        "Rounak",
+        "Shovan"
+      ],
+      "duration": 4802,
+      "publishedAt": "",
+      "episode": 214,
+      "format": "story",
+      "source": "https://www.youtube.com/watch?v=Y5JnAQJf3ZQ"
+    },
+    {
+      "id": "MZJaTt6bhb4",
+      "title": "The Mess Bari Rap Battle | Kausik Ganguly | Sagnik Basu | Lyrical Song | #GoppoMirerThek Music Video",
+      "artists": [
+        "Kausik Ganguly",
+        "Sagnik Basu"
+      ],
+      "duration": 129,
+      "publishedAt": "",
+      "episode": null,
+      "format": "story",
+      "source": "https://www.youtube.com/watch?v=MZJaTt6bhb4"
+    },
+    {
+      "id": "lCGTxVe7np8",
+      "title": "Chandimangal: ByadhRaja-r Upakhyan By Kabikankan Mukundaram | Mir | #GoppoMirerThek Mahalaya Special",
+      "artists": [
+        "Mir"
+      ],
+      "duration": 19430,
+      "publishedAt": "",
+      "episode": null,
+      "format": "story",
+      "source": "https://www.youtube.com/watch?v=lCGTxVe7np8"
+    },
+    {
+      "id": "UXzWMdMS4E4",
+      "title": "Utpiriter Protihingsha By Dinendra Kumar Roy | Mir | Dibyendu | Anuran | #GMTShorts EP 33",
+      "artists": [
+        "Mir",
+        "Dibyendu",
+        "Anuran"
+      ],
+      "duration": 1932,
+      "publishedAt": "",
+      "episode": 33,
+      "format": "short",
+      "source": "https://www.youtube.com/watch?v=UXzWMdMS4E4"
+    },
+    {
+      "id": "dVSwWap-Dw0",
+      "title": "Shakuntala By Abanindranath Tagore | Mir | Anujoy | Godhuli | Dipankar | #GMTShorts EP 32",
+      "artists": [
+        "Mir",
+        "Anujoy",
+        "Godhuli",
+        "Dipankar"
+      ],
+      "duration": 2458,
+      "publishedAt": "",
+      "episode": 32,
+      "format": "short",
+      "source": "https://www.youtube.com/watch?v=dVSwWap-Dw0"
+    },
+    {
+      "id": "dq3eVP-vEYE",
+      "title": "Arshir Ashariri By Ranadip Nandy | Mir | Deep Kaizar | Godhuli | Sankari | GMT Originals | EP 204",
+      "artists": [
+        "Mir",
+        "Deep Kaizar",
+        "Godhuli",
+        "Sankari"
+      ],
+      "duration": 10984,
+      "publishedAt": "",
+      "episode": 204,
+      "format": "other",
+      "source": "https://www.youtube.com/watch?v=dq3eVP-vEYE"
+    },
+    {
+      "id": "wPn8g-AfZtY",
+      "title": "GMT Shorts | Back 2 Back | Part 1 | Mir Afsar ali | #GMTShorts",
+      "artists": [
+        "Mir Afsar Ali"
+      ],
+      "duration": 8543,
+      "publishedAt": "",
+      "episode": null,
+      "format": "short",
+      "source": "https://www.youtube.com/watch?v=wPn8g-AfZtY"
+    },
+    {
+      "id": "A5YgdQUtBoE",
+      "title": "Taranath Tantrik-er Aschorjyo Duniya | Taradas Bandopadhyay | #GoppoMirerThek EP51",
+      "duration": 6491,
+      "episode": 51,
+      "publishedAt": "",
+      "artists": [],
+      "format": "story",
+      "source": "https://www.youtube.com/watch?v=A5YgdQUtBoE"
+    },
+    {
+      "id": "8q0cJ-u6MO8",
+      "title": "Taranath Tantrik o Brahmapishach by Taradas Bandyopadhyay",
+      "duration": 4170,
+      "episode": null,
+      "publishedAt": "",
+      "artists": [],
+      "format": "story",
+      "source": "https://www.youtube.com/watch?v=8q0cJ-u6MO8"
+    },
+    {
+      "id": "BGrdMnh2pEs",
+      "title": "Sherlock Holmes & The Valley of Fear | Mir | Somak | Anindya | #GoppoMirerThek Full Episode",
+      "duration": 7722,
+      "episode": null,
+      "publishedAt": "",
+      "artists": [],
+      "format": "story",
+      "source": "https://www.youtube.com/watch?v=BGrdMnh2pEs"
+    }
+  ]
+}

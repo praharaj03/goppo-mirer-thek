@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.env*
+!.env.example
+playwright-report/
+test-results/
+*.tsbuildinfo
+.vercel/
+.github/modernize/.runtime/
+tmp/
