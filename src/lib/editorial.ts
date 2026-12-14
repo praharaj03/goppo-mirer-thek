@@ -1,3 +1,4 @@
+import { youtubeThumbnail } from "./images";
 import type { PublicProfile, Story, StoryFormat } from "./types";
 import { slugify } from "./utils";
 export const CHANNEL_ID = "UCkvRE7QapbwT97rFj40u1Dw";
@@ -35,7 +36,7 @@ export function normalizeStory(id: string, title: string, extra: Partial<Story> 
   const author = title.match(/\bBy\s+([^|#]+)/i)?.[1]?.trim() || "Credits in original description";
   const clean = title.replace(/^#GoppoMirerThek\s*(?:Ep(?:isode)?\s*\d+)?\s*\|\s*/i, "").split(/\s+(?:By|by)\s+|\s*\|\s*/)[0].trim();
   const metadata = literaryMetadata[id] || {};
-  return { id, slug: `${slugify(metadata.title || clean)}-${id}`, title: clean, officialTitle: title, author, artists: [], genres: [], format: inferFormat(title), duration: 0, publishedAt: "", thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, description: "", views: null, likes: null, comments: null, embeddable: true, source: `https://www.youtube.com/watch?v=${id}`, ...extra, ...metadata };
+  return { id, slug: `${slugify(metadata.title || clean)}-${id}`, title: clean, officialTitle: title, author, artists: [], genres: [], format: inferFormat(title), duration: 0, publishedAt: "", description: "", views: null, likes: null, comments: null, embeddable: true, source: `https://www.youtube.com/watch?v=${id}`, ...extra, ...metadata, thumbnail: youtubeThumbnail(id) };
 }
 export const authorBn: Record<string, string> = {
   "Bibhutibhushan Bandyopadhyay": "বিভূতিভূষণ বন্দ্যোপাধ্যায়", "Bibhutibhushan Bandopadhyay": "বিভূতিভূষণ বন্দ্যোপাধ্যায়",

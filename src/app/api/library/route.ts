@@ -1,3 +1,5 @@
+import { readJson } from "@/lib/request";
+import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import { LibraryModel, UserPlaylistModel } from "@/lib/models";
 import { apiError, checkOrigin, HttpError, rateLimit, requireUser } from "@/lib/security";
@@ -8,8 +10,8 @@ export async function GET() {
 export async function PUT(request: Request) {
   try {
     checkOrigin(request); const userId = await requireUser(); await rateLimit(`library:${userId}`,30);
-    const body = await request.json(); const data = librarySchema.parse(body.data);
-    if (!Number.isInteger(body.revision) || body.revision < 0) throw new HttpError(400,"A valid library revision is required.");
+    const body = z.object({data:librarySchema,revision:z.number().int().nonnegative()}).parse(await readJson(request, 2 * 1024 * 1024));
+    const { data } = body;
     await connectDB();
     let doc = await LibraryModel.findOne({ userId });
     if (!doc) { if(body.revision!==0)throw new HttpError(409,"This library was removed or reset. Reload before saving."); try { doc = await LibraryModel.create({userId, data, revision: 1}); } catch { throw new HttpError(409,"Your library changed on another device. Reload before saving."); } }
@@ -23,5 +25,5 @@ export async function PUT(request: Request) {
   } catch(e) { return apiError(e); }
 }
 export async function DELETE(request: Request) {
-  try { checkOrigin(request); const userId=await requireUser(); await connectDB(); await Promise.all([LibraryModel.deleteMany({userId}),UserPlaylistModel.deleteMany({userId})]); return Response.json({deleted:true}); } catch(e) { return apiError(e); }
+  try { checkOrigin(request); const userId=await requireUser(); await rateLimit("library-delete:"+userId, 5); await connectDB(); await Promise.all([LibraryModel.deleteMany({userId}),UserPlaylistModel.deleteMany({userId})]); return Response.json({deleted:true}); } catch(e) { return apiError(e); }
 }

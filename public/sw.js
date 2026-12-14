@@ -1,6 +1,15 @@
-const CACHE="gmt-static-v2";
+const CACHE="gmt-static-v3";
 const OFFLINE="/offline.html";
-self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([OFFLINE,"/icon.svg","/manifest.webmanifest"])));self.skipWaiting();});
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.href || "/", self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  event.waitUntil(self.clients.matchAll({type:"window"}).then(windows => {
+    const existing = windows.find(client => client.url === target.href);
+    return existing ? existing.focus() : self.clients.openWindow(target.href);
+  }));
+});
+self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([OFFLINE,"/manifest.webmanifest"])));self.skipWaiting();});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("gmt-static-")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",event=>{
  const url=new URL(event.request.url);
@@ -21,6 +30,6 @@ self.addEventListener("fetch",event=>{
    })());
    return;
  }
- if(!/\.(?:woff2|css|svg|png|jpe?g|webp)$/.test(url.pathname))return;
+ if(!/\.(?:woff2)$/.test(url.pathname))return;
  event.respondWith(caches.open(CACHE).then(async cache=>{const cached=await cache.match(event.request);if(cached)return cached;const response=await fetch(event.request);if(response.ok)cache.put(event.request,response.clone());return response;}));
 });

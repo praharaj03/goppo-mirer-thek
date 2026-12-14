@@ -7,16 +7,73 @@ This is the main tracker for the original brief and future requests. A checked i
 ## Current verification
 
 - [x] Strict TypeScript check passes: `npm run typecheck`.
-- [x] **38 unit/integration tests pass**: `npm test`.
-- [x] **12 browser tests pass**: `npm run test:e2e`.
+- [x] **51 unit/integration tests pass**: `npm test`.
+- [x] **23 browser tests pass**: `npm run test:e2e`.
 - [x] Final production build passes after the latest implementation changes.
 - [x] Rerun production build after the latest changes.
 - [x] Inspect desktop/mobile screenshots; reference thumbnails now load locally.
 - [x] Fix private notes not appearing after a page reload.
-- [ ] Verify real YouTube playback with unrestricted third-party network access.
-- [ ] Verify live YouTube API, Clerk sign-in, MongoDB persistence, and cross-device behavior after credentials are added.
+- [x] Verify live YouTube playback, elapsed time, expand, minimize and pause in desktop Chrome.
+- [ ] Verify Clerk sign-in and cross-device library persistence.
 
-Integration tests mock YouTube/database boundaries. Browser tests cover public routes, guest behavior, theme, playlists, saved notes, consent, export/deletion, API access boundaries, and player controls/visibility against a mocked IFrame API. They do not authenticate a real Clerk user, connect to a real MongoDB database, or verify real media playback.
+Integration tests mock YouTube/database boundaries. Browser tests cover public routes, guest sign-in prompts, sharing, mobile controls, consent, API access boundaries and playback using a mocked YouTube IFrame API. Store tests cover signed-in likes, playlists, notes and progress. A separate Chrome check verified live on-site playback. The live archive sync verified MongoDB persistence. Clerk account creation and cross-device library behavior remain unverified.
+
+## Channel updates and listening controls — 14 December 2026
+
+- [x] Check the latest 50 public uploads at most once every five minutes while GMT is active. Open pages check for changes every two minutes and on return or reconnect. Keep the scheduled archive sync for playlists and older videos. A browser test confirmed that the same video continues playing through a catalog refresh.
+- [x] Verify a refresh against the live GMT database. The check updated 50 recent records among 1,803 available uploads.
+- [x] Add Live and upcoming for broadcasts and premieres reported in the uploads list. Show scheduled times in Indian Standard Time.
+- [x] Add Community posts and an editor under Admin → Posts. Include source links and sharing. The [YouTube Data API](https://developers.google.com/youtube/v3/docs/) provides no Community posts feed. The official channel remains the source for all posts.
+- [x] Add Share and Listen on YouTube for desktop and phone. Player links to regular videos include the elapsed time. Shorts open in portrait.
+- [x] Require GMT login for likes, library changes, notes, data export and deletion. Likes save to private GMT Favorites. Listening history also requires consent.
+- [x] Enable the embedded player's [Settings → Quality](https://support.google.com/youtube/answer/91449) control where available. YouTube chooses available resolutions.
+- [x] Keep podcast audio buffered while expanding video. Check rapid switches, pause and resume, and fractional paused positions against a live episode in Chrome.
+- [x] Use device buttons for phone volume and keep the desktop WakeSlider. Mobile browsers cannot reliably report hardware volume to the page.
+- [ ] Verify phone controls on physical iOS and Android devices. Browser tests use touch emulation.
+
+## Archive, credits and playback — 14 December 2026
+
+- [x] Trust only the project path in the current user’s Git safe directory list and verify ordinary Git status works.
+- [x] Connect to the dedicated GMT database and complete a full sync of 1,803 available uploads and 70 playlists. The channel counter reported 1,805 uploads. The library includes the 383 videos and 1,420 Shorts returned as public during sync.
+- [x] Parse author, cast, narration and chorus credits in YouTube descriptions. Count each credited upload once per person, including each writer in a collection. Exclude Shorts, trailers, standalone music and behind-the-scenes uploads. Parts and complete editions have separate video IDs and count separately.
+- [x] Compare directory totals against story filters for every author and artist. The archive has 273 uploads with cast credits, including 263 credited to Mir Afsar Ali. Automated extraction may miss inconsistent or absent credits.
+- [x] Keep Shorts in 9:16 across the grid, lists, library, detail view, thumbnail and video player. Verify playback at desktop, tablet and phone widths.
+- [x] Remove the floating mini-player. Use [GMT podcast audio](https://feeds.acast.com/public/shows/6aeff31d36841fe014cea4af) for 30 matching episodes. Maximize to play video at the current elapsed time. Minimize to return to audio. Edits and ad timing can differ between editions. YouTube-only videos play inline.
+- [x] Add a distinct illustrated symbol for each of the 16 genres and animate it on hover and keyboard focus. Honor reduced motion.
+
+## Rain sound and local profile portraits — 14 December 2026
+
+- [x] Add an optional rain track in the player. The cloud button opens a switch and an independent WakeSlider. Rain starts off, follows story and Short playback, and fades when paused. The browser generates the audio locally.
+- [x] Check the rain controls in desktop and mobile Chrome, including volume, pause, resume and disabling the effect. Verify live playback of a story and a Short.
+- [x] Resolve short credits to full names using GMT episode credits, including [Inak](https://www.youtube.com/watch?v=m9s3-4fbOpQ), [Debi](https://www.youtube.com/watch?v=89s6_9mOLEI) and [Prabalpanjar](https://www.youtube.com/watch?v=aVqssvdo0JY). Merge Mir and Mir Afsar Ali in the directory, story filters and followed profiles. Redirect the old profile link.
+- [x] Store 40 individual portrait files under `public/images/people/` for 25 authors and 15 voice artists. Record source pages and display positions in `src/data/portraits.json`. Mir uses the existing GMT portrait. Taradas uses an archival childhood photo with his father.
+- [x] Display portraits on the homepage, directory cards, profile headers and story credits. Check local file coverage and display in Chrome.
+- [ ] Find confirmed portraits for Tathagata Banerjee, Charu Bandopadhyay, Suparna Chatterjee, Kabikankan Mukundaram and Tamoghna Naskar.
+- [ ] Find confirmed portraits for Rituparna Mondal, Shovan Kamila, Rounak Chakraborty, Aikayan Chatterjee, Dibyendu Dutta, Maitrayee Dey, Dipankar Chakraborty, Argha Malya Maity, Kausik Ganguly and Sagnik Basu.
+- [ ] Review image permissions and attribution before public release. Source links are recorded for the downloaded images.
+
+## Videos and Shorts — 14 December 2026
+
+- [x] Add Videos and Shorts tabs to Home, Explore, search, and rankings. Give Shorts a portrait grid at `/shorts` with Latest, Popular and Oldest sorting.
+- [x] Use YouTube’s upload links to identify recent Shorts. Keep regular videos from the “GMT Shorts” story series under Videos.
+- [x] Separate browsing queues by upload type and preserve active playback while navigating. Keep autoplay in the selected order.
+- [x] Verify the live channel feed in Chrome. It contained 4 regular videos and 11 Shorts during testing. A Short played within GMT with an 11-item queue. Its expanded portrait player fit both desktop and mobile screens.
+- [x] Test archive classification with a mocked YouTube Shorts playlist. Unclassified uploads default to Videos.
+- [x] Verify the generated Shorts playlist against the full channel.
+
+## GMT interface update — 14 December 2026
+
+- [x] Rebuild the responsive sidebar, top search, cinematic hero, story rows, genre cards and fixed player. Use Tiro Bangla, Hind Siliguri and Inter.
+- [x] Replace the letter badge with the circular loader portrait in the sidebar and account form.
+- [x] Replace Clerk’s stock sign-in, registration and account controls with GMT forms, an account menu, name editing and sign-out. Use Clerk for authentication and session handling.
+- [x] Inspect sign-in and registration on desktop and phone sizes. Check email code and recovery screens without sending credentials.
+- [x] Add the supplied React Bits WakeSlider with gold bars, pointer and keyboard controls, reduced motion and a device-volume hint on touchscreens.
+- [x] Keep listening and video enlargement inside GMT. YouTube uploads use a visible embedded player with GMT transport controls. [YouTube’s player requirements](https://developers.google.com/youtube/terms/required-minimum-functionality) apply.
+- [x] Support static artwork in the dock for directly hosted media. Use authorized files named `public/media/<video-id>.mp3` or `public/media/<video-id>.mp4`. Video files can expand in place. No direct story media is bundled. A silent audio fixture in the production build verified playback, pause and volume with a static thumbnail and no iframe.
+- [x] Rank “Most popular” by YouTube view count and “Most recent” by YouTube publication time. Exclude missing statistics and keep curated suggestions separate.
+- [x] Verify live view counts and publication times using the [official channel feed](https://www.youtube.com/feeds/videos.xml?channel_id=UCkvRE7QapbwT97rFj40u1Dw). The feed covers recent uploads only and refreshes every 30 minutes. Its rating count is never presented as likes.
+- [x] Run a full archive sync for channel rankings and available like counts.
+- [ ] Verify Google OAuth, email delivery, password recovery and signed-in profile changes with a real test account.
 
 ## Project identity and user additions
 
@@ -26,7 +83,7 @@ Integration tests mock YouTube/database boundaries. Browser tests cover public r
 - [x] Use the supplied tagline: **কিছু ভয়, কিছু রহস্য, কিছু হাসি, কিছু প্রেম — গপ্পো মীরের ঠেক।**
 - [x] Include supplied official YouTube, Facebook, and Instagram links.
 - [x] Download and use the supplied GMT cover intact on Home and About.
-- [x] Apply Midnight Black `#080808`, Charcoal `#141414`, Antique Gold `#D4AF37`, Blood Red `#9B1C1C`, Vintage Cream `#F5E6C8`, and Muted Grey `#A3A3A3`.
+- [x] Apply the latest palette with `#121212` background, `#080808` sidebar, `#181818` cards, `#282828` hover, `#D4AF37` accent, white text and `#B3B3B3` secondary text.
 - [x] Self-host Tiro Bangla, Hind Siliguri, Cinzel, Inter, and Noto Serif Bengali as optimized WOFF2 subsets; include all five font licenses.
 - [x] Implement the additional uploads-playlist/pagination/batching instructions.
 - [x] Add `/api/videos` as an alias for the paginated cached catalog.
@@ -49,8 +106,9 @@ Integration tests mock YouTube/database boundaries. Browser tests cover public r
 - [x] Manual admin sync, synchronization lock, success/error logs.
 - [x] Secured cron endpoint and configurable sync interval.
 - [x] Honest unavailable metrics, sync timestamps, dated channel snapshot.
-- [ ] Configure `YOUTUBE_API_KEY` and complete the first full archive sync.
-- [ ] Configure `MONGODB_URI` and verify real persistence/indexes/cleanup.
+- [x] Verify the YouTube Data API key and complete the first archive sync.
+- [x] Configure MongoDB and verify persisted uploads, playlists and the unique video ID index.
+- [ ] Verify stale record cleanup during a subsequent sync.
 
 ## Phase 2 — Public experience
 
@@ -88,8 +146,8 @@ Integration tests mock YouTube/database boundaries. Browser tests cover public r
 
 - [x] Detail pages with source titles, credits, genres, dates, duration, original links.
 - [x] Original descriptions and source-backed editorial synopsis support.
-- [x] Official YouTube IFrame API and visible persistent video dock.
-- [x] Play/pause, seek, speed, volume, fullscreen, native controls/captions.
+- [x] Official YouTube IFrame API, inline video and a persistent control bar.
+- [x] GMT play/pause, seek, speed, animated volume control and fullscreen.
 - [x] Queue, previous/next, removal, drag reordering, accessible move controls.
 - [x] Consent-based progress saving and resume.
 - [x] Embedding/error fallback links to original YouTube videos.
@@ -101,7 +159,7 @@ Integration tests mock YouTube/database boundaries. Browser tests cover public r
 
 ## Phase 5 — Personal library and authentication
 
-- [x] Guest library persisted with Zustand/local storage.
+- [x] Sign-in required for library changes. Browser preferences remain available to guests.
 - [x] Conditional Clerk provider, Google/email sign-in entry, account controls.
 - [x] Authenticated library APIs and revision conflict detection.
 - [x] Favorites, Watch Later, history, completed/unfinished filters.
@@ -159,7 +217,7 @@ Integration tests mock YouTube/database boundaries. Browser tests cover public r
 - [x] README: architecture, YouTube/Clerk/MongoDB setup, sync, Vercel deployment.
 - [x] Explicit documentation of current limitations and optional unfinished features.
 - [x] Final TypeScript/build, 38 unit/integration tests, and 12 browser tests pass; update this tracker with the results.
-- [ ] Deploy to Vercel after project/environment configuration.
+- [x] Deploy to Vercel. Verified that [gmt-orginals.vercel.app](https://gmt-orginals.vercel.app/) serves the project homepage with HTTP 200.
 
 ## Future additions
 
@@ -174,11 +232,15 @@ Add new requests here before implementation, including an acceptance check. Move
 
 ## Latest verification details
 
-- `npm test`: 5 test files, **38 tests passed**.
-- `npm run test:e2e`: **12 tests passed** in desktop/mobile Chrome.
+- `npm test`: 9 test files, **51 tests passed**.
+- `npm run test:e2e`: **23 tests passed** in desktop/mobile Chrome.
 - `npm run build`: passed, including strict TypeScript compilation.
-- `npm run sync`: verified the explicit missing-key response; the actual full sync awaits `YOUTUBE_API_KEY` and `MONGODB_URI`.
-- `.env.local` is prepared with empty credential fields; no secrets are included.
+- `npm run sync` completed with 1,803 public uploads and 70 playlists.
+- [x] Prepare the Git-ignored `.env.local` fields for Clerk Development and remove the production publishable key from the local setup.
+- [x] Confirm localhost:3000 uses Clerk Development keys and loads Clerk JS, the sign-in dialog and the dedicated sign-in page.
+- [x] Include the first and last names required by Clerk during registration. Verify TypeScript, dialog navigation and the intercepted sign-in and registration requests on mobile.
+- [ ] Complete a local sign-in with a test account and confirm the session survives a refresh.
+- [ ] Rotate the exposed production secret in Clerk and verify sign-in on the deployment.
 - Setup and deployment instructions: [README.md](README.md).
 - Source artwork and licenses: documented in the README and `public/fonts/licenses/`.
 
@@ -198,7 +260,7 @@ Remaining unchecked items are intentional configuration, live-service verificati
 
 - [x] Keep the current page visible during navigation and center a 72 px portrait with an animated gold ring.
 - [x] Verify the loader’s size, center position and dismissal during slow desktop and mobile navigation.
-- [x] Use the approved Bengali tagline in the header and check its exact text in Chrome.
+- [x] Keep the approved Bengali tagline on the homepage and check its exact text in Chrome.
 - [x] Create the private GitHub repository under `praharaj03`.
 - [x] Push the project to `main` and verify the remote commit.
 - [x] Fix the stretched loader portrait on `/stories`. Verify the image itself is a 58 px circle centered inside the 72 px ring on desktop and mobile.

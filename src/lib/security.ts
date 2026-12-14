@@ -21,12 +21,17 @@ export async function requireAdmin() {
 }
 export function checkOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin && origin !== process.env.NEXT_PUBLIC_SITE_URL) throw new HttpError(403, "Request origin is not permitted.");
+  const source = request.headers.get("sec-fetch-site");
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
+  const allowed = new URL(request.url).origin;
+  if (!origin || (source && source !== "same-origin") ||
+      (origin !== allowed && (!site || origin !== new URL(site).origin)))
+    throw new HttpError(403, "Request origin is not permitted.");
 }
 export async function rateLimit(key: string, max = 60, windowMs = 60000) {
   await connectDB();
   const bucket = Math.floor(Date.now() / windowMs);
-  const result = await RateLimitModel.findOneAndUpdate({ key: `${key}:${bucket}` }, { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date((bucket + 2) * windowMs) } }, { upsert: true, new: true });
+  const result = await RateLimitModel.findOneAndUpdate({ key: `${key}:${bucket}` }, { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date((bucket + 2) * windowMs) } }, { upsert: true, returnDocument: "after" });
   if (result.count > max) throw new HttpError(429, "Too many requests. Please try again shortly.");
 }
 export function apiError(error: unknown) {

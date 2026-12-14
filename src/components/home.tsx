@@ -1,35 +1,372 @@
 "use client";
+import { artwork } from "@/lib/images";
+import { GenreMark } from "./genre-mark";
 import Image from "next/image";
 import Link from "@/components/ui/navigation-link";
-import { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
-import { gsap } from "gsap";
-import { BookOpen, ChevronLeft, ChevronRight, Clock3, Compass, Flame, Ghost, Headphones, Heart, Info, KeyRound, Play, Search, Sparkles, Sun, WandSparkles } from "lucide-react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
+import {
+  AudioLines,
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  Headphones,
+  Heart,
+  Info,
+  Play,
+  Sun,
+} from "lucide-react";
 import { useCatalog } from "./providers";
 import { useLibrary, usePlayer } from "@/lib/store";
 import { StoryCard } from "./story-card";
-import { genres } from "@/lib/editorial";
+import { authorBn, catalogGenres } from "@/lib/editorial";
 import { duration, slugify } from "@/lib/utils";
-import { filterStories } from "@/lib/discovery";
+import { PersonPortrait } from "./portrait";
+import { UploadTabs } from "./upload-tabs";
+import { filterStories, rankedUploads, uploadsOfType } from "@/lib/discovery";
 import type { Story } from "@/lib/types";
 import { EmptyState } from "./shared";
-const genreIcons=[Ghost,Search,KeyRound,Flame,BookOpen,Compass];
-export function Home(){
-  const {stories,source,homepage,site,resources}=useCatalog(),data=useLibrary(s=>s.data),play=usePlayer(s=>s.play),heroRef=useRef<HTMLDivElement>(null);
-  const hero=stories.find(s=>s.id===homepage?.featuredVideoId)||stories.find(s=>s.featured)||stories.find(s=>s.id==="A5YgdQUtBoE")||stories.find(s=>s.id==="cMy63zEbB_s")||stories[0];
-  const latest=filterStories(stories.filter(s=>["story","short","compilation"].includes(s.format)),{sort:"latest"}).slice(0,8);
-  const continueStories=data.history.filter(h=>!h.completed&&h.position>0).map(h=>stories.find(s=>s.id===h.id)).filter((s):s is Story=>Boolean(s));
-  const picks=["uxHB-fEZqFg","zCbrDypevJI","fxDFk6qKsHs","cMy63zEbB_s"].map(id=>stories.find(s=>s.id===id)).filter((s):s is Story=>Boolean(s));
-  const recommendations=data.interests.length?stories.filter(s=>s.genres.some(g=>data.interests.includes(g))&&!data.completed.includes(s.id)).slice(0,4):[];
-  const mostViewed=stories.filter(s=>s.views!==null).sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,8);
-  const mostLiked=stories.filter(s=>s.likes!==null).sort((a,b)=>(b.likes||0)-(a.likes||0)).slice(0,4);
-  const shorts=filterStories(stories.filter(s=>s.format==="short"),{}).slice(0,4);
-  const originals=stories.filter(s=>/GMT\s*Originals/i.test(s.officialTitle)).slice(0,4);
-  const specials=stories.filter(s=>/\bspecial\b/i.test(s.officialTitle)).slice(0,4);
-  useEffect(()=>{if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||!heroRef.current)return;const ctx=gsap.context(()=>{gsap.fromTo(".hero-text > *",{y:14,opacity:0},{y:0,opacity:1,duration:.8,stagger:.075,ease:"power2.out",clearProps:"all"});},heroRef);return()=>ctx.revert();},[]);
-  if(!stories.length)return <EmptyState icon={BookOpen} title="The next chapter is on its way" description="There are no current public records in this catalog. The archive will return after its next successful synchronization." action={<a className="button button-gold" href="https://www.youtube.com/@realmir" target="_blank" rel="noreferrer">Visit the official channel</a>}/>;
-  return <>{resources?.announcements?.slice(0,2).map(a=><div className="info-note" key={a.slug}><Info size={16}/><div><strong>{a.name}</strong>{a.description?<p>{a.description}</p>:null}<a href={a.source} className="gold" target="_blank" rel="noreferrer">Official announcement source</a></div></div>)}{homepage?.announcement?<div className="info-note"><Info size={16}/><span>{homepage.announcement}</span></div>:null}<div className="welcome-row"><div><div className="eyebrow"><span className="tiny-line"/> PULL UP A CHAIR. THERE’S A STORY WAITING.</div><h1>Your world of stories<span className="gold">.</span></h1></div><div className="welcome-note"><Headphones size={17}/><span>A little escape, whenever you need it.</span></div></div><section className="cinematic-hero" ref={heroRef}><Image src="/images/midnight-mansion.png" fill priority sizes="(max-width: 800px) 100vw, 80vw" alt="Original illustration of a lantern-lit Bengali mansion in a midnight forest" className="hero-art"/><div className="hero-vignette"/><div className="hero-text"><div className="hero-kicker"><span><Sparkles size={13}/> THE STORYTELLER’S PICK</span><span className="hero-episode">{hero.episode?`EPISODE ${hero.episode}`:"FEATURED STORY"}</span></div><div className="hero-genre"><span>{hero.genres[0]?.replaceAll("-"," ").toUpperCase()||"FEATURED STORY"}</span><i/>{hero.character?`A ${hero.character.toUpperCase()} STORY`:"A WORLD WITHIN WORDS"}</div><h2 lang="bn">{hero.titleBn||hero.title}</h2><p className="hero-author">A story by <strong>{hero.author}</strong><span> · </span>In the voice of Mir</p><p className="hero-tagline" lang="bn">{site?.tagline||<>কিছু ভয়, কিছু রহস্য, কিছু হাসি, কিছু প্রেম —<br/>গপ্পো মীরের ঠেক।</>}</p><div className="hero-actions"><button className="button button-gold" onClick={()=>play(hero.id,[hero.id,...latest.filter(s=>s.id!==hero.id).map(s=>s.id)])}><Play size={17} fill="currentColor"/> Listen now</button><Link href={`/story/${hero.slug}`} className="button button-glass"><Info size={17}/>Story details</Link></div><div className="hero-meta"><span><Headphones size={14}/>Bengali audio story</span><i/><span><Clock3 size={14}/>{duration(hero.duration)}</span><i/><span>Official YouTube playback</span></div></div><div className="hero-caption"><span className="hero-caption-line"/> LET THE NIGHT TELL ITS SECRETS.</div></section><div className="discovery-strip"><span><WandSparkles size={19}/>What kind of escape today?</span><Link href="/explore?genre=horror"><Ghost size={15}/>A little fright</Link><Link href="/explore?genre=detective"><Search size={15}/>A good mystery</Link><Link href="/explore?genre=romance"><Heart size={15}/>Something heartfelt</Link><Link href="/surprise"><Sparkles size={15}/>Surprise me<ChevronRight size={14}/></Link></div>{continueStories.length?<StoryShelf title="Pick up where you left off" subtitle="Your story is right where you left it." href="/library/history" stories={continueStories}/>:null}<StoryShelf title="Fresh from the thek" subtitle="New chapters. Familiar voices. A reason to stay a little longer." href="/latest" stories={latest} label={<span className="section-tag">JUST ADDED</span>}/><section className="genre-section"><SectionHeading title="A story for every mood" subtitle="Follow your curiosity. Find your corner." href="/genres"/><div className="genre-grid">{genres.slice(0,6).map((g,i)=>{const Icon=genreIcons[i];return <Link href={`/genre/${g.slug}`} key={g.slug} className={`genre-tile genre-${g.slug}`} style={{"--genre-color":g.color} as React.CSSProperties}><div className="genre-illustration"><Icon size={47} strokeWidth={.8}/></div><div><span lang="bn">{g.bn}</span><h3>{g.name}</h3></div><ChevronRight size={16}/></Link>;})}</div></section><StoryShelf title="Stories worth getting lost in" subtitle="A few beloved chapters from the literary shelf." href="/explore" stories={picks}/><section className="editorial-banner"><Link href="/about" className="editorial-cover"><Image src="/images/gmt-official-cover.jpeg" width={110} height={110} alt="Goppo Mir-er Thek original cover artwork"/></Link><div><span className="eyebrow">MORE THAN A VOICE. A FEELING.</span><h2 lang="bn">চোখ বন্ধ করুন। গল্প শুরু হোক।</h2><p>The stories you grew up with. The voices that feel like home.</p></div><Link href="/about" className="button button-outline">Meet the storyteller <MicIcon/></Link></section>{mostViewed.length?<StoryShelf title="The stories everyone returns to" subtitle="Ranked by available official YouTube views." href="/trending" stories={mostViewed}/>:null}<section className="authors-section"><SectionHeading title="The minds behind the magic" subtitle="Rediscover the writers who gave us entire worlds." href="/authors"/><div className="author-home-grid">{["Bibhutibhushan Bandyopadhyay","Sarat Chandra Chattopadhyay","Arthur Conan Doyle","Sharadindu Bandyopadhyay"].map((author,i)=><Link href={`/author/${slugify(author)}`} className="author-home" key={author}><div className={`author-monogram author-tone-${i}`}><span>{author.split(" ").map(a=>a[0]).slice(0,2).join("")}</span><BookOpen size={15}/></div><div><h3>{author}</h3><span>Explore their stories <ChevronRight size={12}/></span></div></Link>)}</div></section>{recommendations.length?<StoryShelf title="A little more your kind of story" subtitle="Inspired by the genres you chose." href="/explore" stories={recommendations}/>:null}{shorts.length?<StoryShelf title="Little stories. Lasting feelings." subtitle="GMT Shorts. A small escape can leave a big impression." href="/explore?format=short" stories={shorts}/>:null}{mostLiked.length?<StoryShelf title="A little love from the listeners" subtitle="Ranked by available official YouTube likes." href="/explore?sort=likes" stories={mostLiked}/>:null}{originals.length?<StoryShelf title="GMT Originals" subtitle="Originals explicitly identified in official upload titles." href="/search?q=GMT%20Originals" stories={originals}/>:null}{specials.length?<StoryShelf title="A few special chapters" subtitle="Special episodes identified by the original upload titles." href="/search?q=special" stories={specials}/>:null}<section className="quick-escapes"><div><span className="eyebrow">HOW MUCH TIME DO YOU HAVE?</span><h2>There’s always time for a story.</h2></div><Link href="/explore?duration=short"><Clock3 size={20}/><span>A little break<small>Under 30 minutes</small></span><ChevronRight size={18}/></Link><Link href="/explore?duration=long"><Sun size={20}/><span>A slow evening<small>1–2 hours</small></span><ChevronRight size={18}/></Link><Link href="/explore?duration=epic"><BookOpen size={20}/><span>A world to live in<small>2 hours and beyond</small></span><ChevronRight size={18}/></Link></section>{source==="reference-catalog"?<p className="catalog-attribution">Browsing a sourced selection of real channel uploads. The full archive and current metrics appear after YouTube synchronization. <Link href="/about">About this library</Link></p>:null}</>;
+
+const editorialPicks = [
+  "uxHB-fEZqFg",
+  "fxDFk6qKsHs",
+  "cMy63zEbB_s",
+  "zCbrDypevJI",
+  "mad5Uf4dels",
+  "uPygFIzXCAc",
+  "DVH9CUuioTY",
+  "C0JLHgiUXVs",
+];
+
+function FeaturedStory({ story, queue }: { story: Story; queue: string[] }) {
+  const { site } = useCatalog();
+  const play = usePlayer((s) => s.play);
+  const saved = useLibrary((s) => s.data.favorites.includes(story.id));
+  const toggle = useLibrary((s) => s.toggle);
+  return (
+    <section className="cinematic-hero" aria-label="Featured story">
+      <Image
+        src={artwork("/images/midnight-mansion.png")}
+        fill
+        preload
+        sizes="(max-width: 760px) 100vw, 82vw"
+        alt="Lantern-lit Bengali mansion in a midnight forest"
+        className="hero-art"
+      />
+      <div className="hero-vignette" />
+      <div className="hero-text">
+        <div className="hero-kicker">
+          <AudioLines size={21} />
+          Featured story
+        </div>
+        <h1 lang={story.titleBn ? "bn" : "en"}>
+          <Link href={`/story/${story.slug}`}>{story.titleBn || story.title}</Link>
+        </h1>
+        <div className="hero-meta">
+          <span lang={authorBn[story.author] ? "bn" : "en"}>{authorBn[story.author] || story.author}</span>
+          {story.genres[0] && <span>{story.genres[0].replaceAll("-", " ")}</span>}
+          {story.episode && <span>Ep. {story.episode}</span>}
+          {!!story.duration && (
+            <span>
+              <Clock3 size={14} />
+              {duration(story.duration)}
+            </span>
+          )}
+        </div>
+        <p className="hero-tagline" lang="bn">
+          {story.synopsis ||
+            site?.tagline ||
+            "কিছু ভয়, কিছু রহস্য, কিছু হাসি, কিছু প্রেম — গপ্পো মীরের ঠেক।"}
+        </p>
+        <div className="hero-actions">
+          <button className="button button-gold" onClick={() => play(story.id, queue)}>
+            <Play size={17} fill="currentColor" />
+            Listen now
+          </button>
+          <button
+            className="button button-glass"
+            aria-pressed={saved}
+            onClick={() => toggle("favorites", story.id)}
+          >
+            <Heart size={18} fill={saved ? "currentColor" : "none"} />
+            {saved ? "Saved" : "Save"}
+          </button>
+          <Link
+            className="hero-details"
+            href={`/story/${story.slug}`}
+            aria-label="Story details"
+            title="Story details"
+          >
+            <Info size={21} />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
 }
-function MicIcon(){return <Headphones size={16}/>;}
-export function SectionHeading({title,subtitle,href,label}:{title:string;subtitle?:string;href?:string;label?:React.ReactNode}){return <div className="section-heading"><div><h2>{title}{label}</h2>{subtitle?<p>{subtitle}</p>:null}</div>{href?<Link href={href} className="view-all">View all <ChevronRight size={15}/></Link>:null}</div>;}
-export function StoryShelf({title,subtitle,href,stories,label}:{title:string;subtitle?:string;href?:string;stories:Story[];label?:React.ReactNode}){const ref=useRef<HTMLDivElement>(null);return <section className="story-shelf"><SectionHeading title={title} subtitle={subtitle} href={href} label={label}/><div className="shelf-wrap"><motion.div initial={false} animate={{opacity:1}} transition={{duration:.4}} className="story-shelf-grid" ref={ref}>{stories.map(s=><StoryCard key={s.id} story={s} queue={stories.map(x=>x.id)}/>)}</motion.div>{stories.length>4?<div className="shelf-scroll-controls"><button className="icon-button" aria-label={`Previous ${title}`} onClick={()=>ref.current?.scrollBy({left:-400,behavior:"smooth"})}><ChevronLeft size={18}/></button><button className="icon-button" aria-label={`More ${title}`} onClick={()=>ref.current?.scrollBy({left:400,behavior:"smooth"})}><ChevronRight size={18}/></button></div>:null}</div></section>;}
+
+export function Home() {
+  const { stories: catalog, source, homepage, resources } = useCatalog(),
+    stories = uploadsOfType(catalog, "videos"),
+    data = useLibrary((s) => s.data);
+  const hero =
+    stories.find((s) => s.id === homepage?.featuredVideoId) ||
+    stories.find((s) => s.featured) ||
+    stories.find((s) => s.id === "A5YgdQUtBoE") ||
+    stories.find((s) => s.id === "cMy63zEbB_s") ||
+    stories[0];
+  const latest = rankedUploads(stories, "latest").slice(0, 8);
+  const continueStories = data.history
+    .filter((h) => !h.completed && h.position > 0)
+    .map((h) => stories.find((s) => s.id === h.id))
+    .filter((s): s is Story => Boolean(s));
+  const picks = editorialPicks
+    .map((id) => stories.find((s) => s.id === id))
+    .filter((s): s is Story => Boolean(s));
+  const recommendations = data.interests.length
+    ? stories
+        .filter((s) => s.genres.some((g) => data.interests.includes(g)) && !data.completed.includes(s.id))
+        .slice(0, 4)
+    : [];
+  const mostViewed = rankedUploads(stories, "views").slice(0, 8);
+  const mostLiked = rankedUploads(stories, "likes").slice(0, 4);
+  const shorts = filterStories(
+    stories.filter((s) => s.format === "short"),
+    {},
+  ).slice(0, 4);
+  const originals = stories.filter((s) => /GMT\s*Originals/i.test(s.officialTitle)).slice(0, 4);
+  const specials = stories.filter((s) => /\bspecial\b/i.test(s.officialTitle)).slice(0, 4);
+  const genres = catalogGenres(resources);
+  if (!stories.length)
+    return (
+      <>
+        <UploadTabs active="videos" />
+        <EmptyState
+          icon={BookOpen}
+          title="The next chapter is on its way"
+          description="There are no current public records in this catalog. The archive will return after its next successful synchronization."
+          action={
+            <a
+              className="button button-gold"
+              href="https://www.youtube.com/@realmir"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Visit the official channel
+            </a>
+          }
+        />
+      </>
+    );
+  return (
+    <>
+      <UploadTabs active="videos" />
+      {resources?.announcements?.slice(0, 2).map((a) => (
+        <div className="info-note" id={a.slug} key={a.slug}>
+          <Info size={16} />
+          <div>
+            <strong>{a.name}</strong>
+            {a.description ? <p>{a.description}</p> : null}
+            <a href={a.source} className="gold" target="_blank" rel="noreferrer">
+              Official announcement source
+            </a>
+          </div>
+        </div>
+      ))}
+      {homepage?.announcement && (
+        <div className="info-note">
+          <Info size={16} />
+          <span>{homepage.announcement}</span>
+        </div>
+      )}
+      <FeaturedStory
+        story={hero}
+        queue={[hero.id, ...latest.filter((s) => s.id !== hero.id).map((s) => s.id)]}
+      />
+      {!!continueStories.length && (
+        <StoryShelf title="Continue listening" href="/library/history" stories={continueStories} />
+      )}
+      <StoryShelf
+        title={
+          mostViewed.length ? (source === "youtube-api" ? "Most popular" : "Most viewed") : "Story picks"
+        }
+        subtitle={
+          mostViewed.length && source === "reference-catalog" ? "Among recent uploads on YouTube" : undefined
+        }
+        href={mostViewed.length ? "/trending" : "/stories"}
+        stories={mostViewed.length ? mostViewed : picks}
+      />
+      <section className="genre-section">
+        <SectionHeading title="Browse genres" href="/genres" />
+        <div className="genre-grid">
+          {genres.slice(0, 6).map((g) => {
+            return (
+              <Link
+                href={`/genre/${g.slug}`}
+                key={g.slug}
+                className={`genre-tile genre-${g.slug}`}
+                style={{ "--genre-color": g.color } as CSSProperties}
+              >
+                <GenreMark slug={g.slug} />
+                <div>
+                  <span lang="bn">{g.bn}</span>
+                  <h3>{g.name}</h3>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+      <StoryShelf title="Most recent" href="/latest" stories={latest} />
+      <section className="editorial-banner">
+        <Link href="/about" className="editorial-cover">
+          <Image
+            src={artwork("/images/gmt-official-cover.jpeg")}
+            width={110}
+            height={110}
+            alt="Goppo Mir-er Thek original cover artwork"
+          />
+        </Link>
+        <div>
+          <span className="eyebrow">গপ্পো মীরের ঠেক</span>
+          <h2 lang="bn">চোখ বন্ধ করুন। গল্প শুরু হোক।</h2>
+          <p lang="bn" className="header-quote">
+            কিছু ভয়, কিছু রহস্য, কিছু হাসি, কিছু প্রেম — গপ্পো মীরের ঠেক।
+          </p>
+        </div>
+        <Link href="/about" className="button button-outline">
+          Meet the storyteller <Headphones size={16} />
+        </Link>
+      </section>
+      <section className="authors-section">
+        <SectionHeading title="Featured authors" href="/authors" />
+        <div className="author-home-grid">
+          {[
+            "Bibhutibhushan Bandyopadhyay",
+            "Sarat Chandra Chattopadhyay",
+            "Arthur Conan Doyle",
+            "Sharadindu Bandyopadhyay",
+          ].map((author) => (
+            <Link href={`/author/${slugify(author)}`} className="author-home" key={author}>
+              <PersonPortrait name={author} />
+              <div>
+                <h3>{author}</h3>
+                <span>
+                  Explore their stories <ChevronRight size={12} />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+      {recommendations.length ? (
+        <StoryShelf title="Made for you" href="/explore" stories={recommendations} />
+      ) : null}
+      {shorts.length ? (
+        <StoryShelf title="GMT Shorts series" href="/explore?format=short" stories={shorts} />
+      ) : null}
+      {mostLiked.length ? (
+        <StoryShelf title="Most liked" href="/explore?sort=likes" stories={mostLiked} />
+      ) : null}
+      {originals.length ? (
+        <StoryShelf title="GMT Originals" href="/search?q=GMT%20Originals" stories={originals} />
+      ) : null}
+      {specials.length ? (
+        <StoryShelf title="A few special chapters" href="/search?q=special" stories={specials} />
+      ) : null}
+      <section className="quick-escapes">
+        <div>
+          <span className="eyebrow">HOW MUCH TIME DO YOU HAVE?</span>
+          <h2>There’s always time for a story.</h2>
+        </div>
+        <Link href="/explore?duration=short">
+          <Clock3 size={20} />
+          <span>
+            A little break<small>Under 30 minutes</small>
+          </span>
+          <ChevronRight size={18} />
+        </Link>
+        <Link href="/explore?duration=long">
+          <Sun size={20} />
+          <span>
+            A slow evening<small>1–2 hours</small>
+          </span>
+          <ChevronRight size={18} />
+        </Link>
+        <Link href="/explore?duration=epic">
+          <BookOpen size={20} />
+          <span>
+            A world to live in<small>2 hours and beyond</small>
+          </span>
+          <ChevronRight size={18} />
+        </Link>
+      </section>
+      {source === "reference-catalog" ? (
+        <p className="catalog-attribution">
+          YouTube rankings cover recent uploads until the full archive syncs.{" "}
+          <Link href="/about">About this library</Link>
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+type HeadingProps = { title: string; subtitle?: string; href?: string; children?: ReactNode };
+function SectionHeading({ title, subtitle, href, children }: HeadingProps) {
+  return (
+    <div className="section-heading">
+      <div>
+        <h2>{title}</h2>
+        {subtitle && <p>{subtitle}</p>}
+      </div>
+      <div className="shelf-actions">
+        {href && (
+          <Link href={href} className="view-all">
+            View all
+          </Link>
+        )}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function StoryShelf({ title, subtitle, href, stories }: HeadingProps & { stories: Story[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  if (!stories.length) return null;
+  const queue = stories.map((s) => s.id);
+  const scroll = (direction: number) => {
+    const shelf = ref.current;
+    if (!shelf) return;
+    const end = shelf.scrollWidth - shelf.clientWidth;
+    const left =
+      direction === 1 && shelf.scrollLeft >= end - 1
+        ? 0
+        : direction === -1 && shelf.scrollLeft <= 1
+        ? end
+        : shelf.scrollLeft + direction * shelf.clientWidth;
+    shelf.scrollTo({
+      left,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  };
+  return (
+    <section className="story-shelf">
+      <SectionHeading title={title} subtitle={subtitle} href={href}>
+        <div className="shelf-scroll-controls">
+          <button className="icon-button" aria-label={`Previous ${title}`} onClick={() => scroll(-1)}>
+            <ChevronLeft size={17} />
+          </button>
+          <button className="icon-button" aria-label={`More ${title}`} onClick={() => scroll(1)}>
+            <ChevronRight size={17} />
+          </button>
+        </div>
+      </SectionHeading>
+      <div className="story-shelf-grid" ref={ref}>
+        {stories.map((story) => (
+          <StoryCard key={story.id} story={story} queue={queue} />
+        ))}
+      </div>
+    </section>
+  );
+}

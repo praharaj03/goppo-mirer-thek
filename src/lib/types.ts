@@ -6,6 +6,7 @@ export interface Story {
   titleBn?: string;
   officialTitle: string;
   author: string;
+  authors?: string[];
   artists: string[];
   character?: string;
   series?: string;
@@ -25,11 +26,18 @@ export interface Story {
   editorialSource?: string;
   fetchedAt?: string;
   featured?: boolean;
+  fromFeed?: boolean;
+  /** YouTube upload type, separate from the editorial GMT Shorts series. */
+  isShort?: boolean;
+  broadcast?: "live" | "upcoming";
+  scheduledAt?:string;
+  startedAt?:string;
+  media?: {audio?:string;video?:string};
 }
 export interface OfficialPlaylist { id: string; title: string; description: string; thumbnail: string; videoIds: string[]; count: number }
 export interface Channel { title: string; description: string; subscribers: number | null; views: number | null; videos: number | null; thumbnail?: string; fetchedAt: string; source: "youtube-api" | "user-provided" }
-export interface PublicProfile {slug:string;name:string;nameBn?:string;description?:string;image?:string;source:string;data?:Record<string,unknown>}
-export interface Catalog { stories: Story[]; playlists: OfficialPlaylist[]; channel: Channel; lastSync: string | null; source: "youtube-api" | "reference-catalog"; resources?:Record<string,PublicProfile[]>; homepage?:{featuredVideoId?:string;announcement?:string};site?:{title?:string;tagline?:string} }
+export interface PublicProfile {createdAt?:string;publishedAt?:string;slug:string;name:string;nameBn?:string;description?:string;image?:string;source:string;data?:Record<string,unknown>}
+export interface Catalog { releaseVersion?:string; stories: Story[]; playlists: OfficialPlaylist[]; channel: Channel; lastSync: string | null; source: "youtube-api" | "reference-catalog"; resources?:Record<string,PublicProfile[]>; homepage?:{featuredVideoId?:string;announcement?:string};site?:{title?:string;tagline?:string} }
 export interface Progress { id: string; position: number; duration: number; updatedAt: string; completed: boolean }
 export interface PersonalPlaylist { id: string; name: string; description: string; storyIds: string[]; visibility: "private" | "public"; updatedAt: string }
 export interface Bookmark { id: string; storyId: string; position: number; label: string }

@@ -1,3 +1,5 @@
+import { artwork } from "./images";
+import { profileCounts, profileSlug } from "./people";
 import type { Metadata } from "next";
 import { catalogGenres } from "./editorial";
 import type { Catalog } from "./types";
@@ -6,10 +8,13 @@ import { slugify } from "./utils";
 const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const siteOrigin = new URL(process.env.NEXT_PUBLIC_SITE_URL || (productionHost && `https://${productionHost}`) || "http://localhost:3000").origin;
 const brand = "Goppo Mir-er Thek";
-const cover = "/images/midnight-mansion.png";
+const cover = artwork("/images/midnight-mansion.png");
 
 export const publicPages = {
   "": ["Bengali Audio Stories · গপ্পো মীরের ঠেক", "কিছু ভয়, কিছু রহস্য, কিছু হাসি, কিছু প্রেম — গপ্পো মীরের ঠেক। Discover Mir Afsar Ali’s Bengali storytelling in an independent fan library."],
+  posts: ["Community posts","Find community updates and polls from the channel."],
+  live: ["Live and upcoming","Watch current broadcasts and see upcoming premieres."],
+  shorts: ["YouTube Shorts","Browse short vertical videos from Mir Afsar Ali’s YouTube channel."],
   stories: ["All Bengali Audio Stories", "Browse Mir Afsar Ali’s story archive by title, author, genre and listening time."],
   explore: ["Explore Bengali Stories", "Find your next Bengali listen by character, series, voice artist or genre."],
   latest: ["Latest Bengali Story Releases", "Discover recent uploads from Mir Afsar Ali’s storytelling channel."],
@@ -28,9 +33,7 @@ export const publicPages = {
 } as const;
 
 export function publicProfiles(catalog: Catalog, kind: "authors" | "artists" | "characters") {
-  const names = new Set<string>(kind === "authors" ? catalog.stories.map(s => s.author).filter(n => n && n !== "Credits in original description")
-    : kind === "artists" ? ["Mir Afsar Ali", ...catalog.stories.flatMap(s => s.artists)]
-    : catalog.stories.flatMap(s => s.character ? [s.character] : []));
+  const names = new Set(profileCounts(catalog.stories,kind).keys());
   const profiles = new Map((catalog.resources?.[kind] || []).map(p => [p.name, p]));
   for (const name of profiles.keys()) names.add(name);
   return Array.from(names, name => ({ name, slug: profiles.get(name)?.slug || slugify(name), description: profiles.get(name)?.description }));
@@ -68,7 +71,8 @@ export function routeMetadata(catalog: Catalog, path: string[]): Metadata {
       if (genre) return metadata(catalog, url, `${genre.name} Stories`, genre.description || `Explore Bengali ${genre.name.toLowerCase()} stories.`);
     }
     if (route === "author" || route === "artist" || route === "character") {
-      const profile = publicProfiles(catalog, `${route}s`).find(p => p.slug === id || slugify(p.name) === id);
+      const canonical=profileSlug(`${route}s`, id);
+      const profile = publicProfiles(catalog, `${route}s`).find(p => p.slug === canonical || slugify(p.name) === canonical);
       if (profile) return metadata(catalog, `/${route}/${encodeURIComponent(profile.slug)}`, profile.name, profile.description || `Discover the Bengali audio stories associated with ${profile.name} in the ${route} directory.`);
     }
     if (route === "series") {

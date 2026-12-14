@@ -16,7 +16,7 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open **http://localhost:3000**. The application runs without credentials using 90 real, sourced reference entries. Guest favorites, notes, ratings, bookmarks, and playlists persist in browser storage. The channel counts supplied by the project owner are labeled as a dated snapshot. Per-video metrics are unavailable until a real API synchronization completes.
+Open **http://localhost:3000**. The application runs without credentials using 90 real, sourced reference entries. Guests can browse, play and share stories. Likes save to GMT Favorites. Personal library actions require sign-in. The channel counts supplied by the project owner are labeled as a dated snapshot. Per-video metrics are unavailable until a real API synchronization completes.
 
 The reference selection is not the entire channel archive. No API key is embedded in the source, and no statistics, adaptations, cast biographies, or future release dates are fabricated.
 
@@ -51,6 +51,10 @@ Mongoose pools connections and creates declared indexes, including unique YouTub
 
 YouTube data, editorial records, and personal libraries are stored separately. The user-library document is the authoritative aggregate for personal state; public personal playlists are projected into their own collection with user ownership. Separate first-party record models are provided for future finer-grained analytics and storage. This website does not retrieve private YouTube watch history.
 
+### Channel updates
+
+Active pages check `/api/releases` every two minutes and when the page becomes visible again. With MongoDB and the YouTube API configured, a shared five-minute interval limits checks of the latest 50 uploads. Daily archive sync reconciles older videos and playlists. Live and upcoming broadcasts appear when the uploads feed includes them. YouTube does not expose Community posts through its public Data API. Publish authorized items in **Admin → Posts** with a title, description and original post URL.
+
 ### Clerk authentication
 
 1. Create a [Clerk application](https://dashboard.clerk.com/).
@@ -58,11 +62,11 @@ YouTube data, editorial records, and personal libraries are stored separately. T
 3. Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`.
 4. Restart the dev server after changing credentials.
 
-Clerk is enabled only when both keys exist. Sign-in opens Clerk’s modal from the account controls. Next.js `proxy.ts` installs Clerk middleware; every private API independently checks the verified session.
+Clerk is enabled only when both keys exist. GMT’s sign-in form uses Clerk for authentication. Next.js `proxy.ts` installs Clerk middleware; every private API independently checks the verified session.
 
 Set **`ADMIN_USER_IDS`** to comma-separated Clerk IDs for the initial administrators. Alternatively, an administrator can assign `publicMetadata.role = "admin"` through `/admin`. This is a **Clerk user ID**, not a YouTube user/channel ID. Role checks use server-side Clerk metadata so revocations are not based solely on stale client claims.
 
-Guest data migrates into the first signed-in account. Different accounts’ private data is isolated, and signing out clears the signed-in local library. On returning to the same account, a newer cloud revision takes precedence. Conflicting writes return `409` instead of overwriting another device; reload after reviewing the conflict message. Continuous realtime collaboration is not implemented.
+Legacy guest data migrates into the first signed-in account. Different accounts’ private data is isolated, and signing out clears the signed-in local library. On returning to the same account, a newer cloud revision takes precedence. Conflicting writes return `409` instead of overwriting another device; reload after reviewing the conflict message. Continuous realtime collaboration is not implemented.
 
 ## First synchronization
 
@@ -129,7 +133,19 @@ The video player remains visible during internal navigation, preserves official 
 | `GET/PATCH /api/admin/reports` | Admin contact-report review/status |
 | `GET /api/cron/sync` | Secret-authenticated scheduled synchronization |
 
-Mutations validate payloads with Zod, scope personal records to the verified user, and reject foreign origins. Source/image URLs accept HTTP(S) only. Service failures return actionable errors without exposing connection strings or keys. There is no demo administrator bypass.
+Mutations validate payloads with Zod, scope personal records to the verified user, and reject foreign origins. Source links accept HTTP(S). Uploaded artwork must belong to the configured GMT Blob store. Service failures return actionable errors without exposing connection strings or keys. There is no demo administrator bypass.
+
+## Storage and privacy
+
+The public GMT artwork store is in Mumbai. Its origin lives in src/lib/images.ts. Use the administrator resource form to upload JPEG, PNG or WebP artwork (up to 4 MiB and 20 megapixels) through POST /api/admin/images. The server checks the administrator, limits requests and re-encodes still images as WebP without metadata. Even drafts upload publicly. Detaching an image removes the reference only. Keep personal or confidential material out of this store.
+
+The server uses the connected project?s BLOB_READ_WRITE_TOKEN. Keep local credentials in ignored .env.local only. Never expose a write token through a public variable. To change providers, copy the public paths to the new origin, migrate stored upload URLs, and replace the upload adapter and allowed origin. Video and playlist artwork uses i.ytimg.com directly. Sync stores video IDs, and the first playlist video supplies its cover.
+
+HTML uses per-request script nonces. Production disallows inline event handlers and dynamic evaluation. F12 and common inspect shortcuts are discouraged where supported. The browser remains under visitor control. Keep private data and authorization checks on the server. JSON writes require a matching Origin and limited bodies. The library limit is 2 MiB, and other JSON requests allow 64 KiB.
+
+## GMT release alerts
+
+Enable GMT release notifications in the bell or Settings. A second opt-in enables browser notifications on supported secure devices while the site is open. Unread releases appear on return. The site polls every two minutes with a five-minute shared YouTube refresh interval. Background tabs may be throttled. Community posts and announcements appear when an administrator publishes them. Closing the bell marks the list as read.
 
 ## Editorial review
 
@@ -148,7 +164,7 @@ npm run build
 
 The browser configuration uses the installed Chrome executable on Windows. On another system, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a Chromium-compatible executable. Browser tests reuse an existing local dev server or start one.
 
-Unit/integration tests cover search, filters, normalization, duration parsing, quotas, full archive pagination/batching, missing metrics, ownership, revision conflicts, scoped deletion, and account-isolated guest migration. These tests mock the external service boundaries. Browser tests exercise real guest flows, persistence, playlists, export, mobile navigation, and rejected admin/API requests.
+Unit/integration tests cover search, filters, normalization, duration parsing, quotas, full archive pagination/batching, missing metrics, ownership, revision conflicts, scoped deletion, and account-isolated guest migration. These tests mock the external service boundaries. Browser tests exercise guest flows, sign-in prompts, sharing, mobile navigation, and rejected admin/API requests.
 
 Live YouTube synchronization, real IFrame playback, Clerk authentication, cross-device database behavior, and successful admin writes require credentials and network access and must be checked separately. See **[task.md](task.md)** for exact progress, passing checks, and future requests.
 
@@ -172,8 +188,8 @@ src/components/          Public UI, player, library, admin, shared UI
 src/lib/                 Database, models, YouTube sync, security, validation, discovery
 src/data/catalog.json    Sourced reference entries, without invented metrics
 public/fonts/            Self-hosted literary/interface fonts
-public/images/           User-supplied cover, original hero, official thumbnails
-public/sw.js             Static/offline-notes support; no media caching
+src/lib/images.ts        Blob artwork and dynamic YouTube thumbnail addresses
+public/sw.js             Offline page, fonts, styles and browser notification clicks
 scripts/sync.ts          Initial/full/incremental synchronization CLI
 tests/                   Unit, mocked integration, and browser tests
 task.md                  Ongoing implementation and future-work checklist
@@ -186,7 +202,7 @@ task.md                  Ongoing implementation and future-work checklist
 - Reference metadata is a sourced selection, not a complete editorial encyclopedia. Expand/review it after synchronization; absent biographies, official playlists, and unavailable metrics have explicit empty states.
 - Contact messages are saved to MongoDB for this website’s operator; this application does not email Mir or the GMT team.
 - Personal-data deletion removes the application library, not the separate Clerk account. Operators should document account-removal procedures and review the included policy pages for their deployment.
-- The PWA can show device-local notes offline; it never promises offline YouTube playback. Public static assets are cached separately from authenticated API data.
+- The offline page does not display private notes. The service worker caches the offline shell, fonts and styles only.
 
 ## Artwork and attribution
 

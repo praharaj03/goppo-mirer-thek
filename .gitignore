@@ -8,3 +8,7 @@ test-results/
 .vercel/
 .github/modernize/.runtime/
 tmp/
+# Website artwork lives in Blob. YouTube serves its own thumbnails.
+/public/images/
+/public/icon*.png
+/public/icon.svg

@@ -1,3 +1,4 @@
+import { artwork } from "@/lib/images";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
@@ -27,7 +28,7 @@ export function BrandLoader({
         <span className="brand-loader-ring" />
         <Image
           className="brand-loader-portrait"
-          src="/images/mir-loader-portrait.jpg"
+          src={artwork("/images/mir-loader-portrait.jpg")}
           alt=""
           width={pixels}
           height={pixels}

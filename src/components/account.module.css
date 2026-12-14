@@ -1,0 +1,237 @@
+.dialog,
+.page {
+  width: min(420px, calc(100vw - 28px));
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 24px 100px #0007;
+}
+.dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 81;
+  max-height: 93dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.page {
+  margin: 3vh auto;
+}
+.callback,
+.google,
+.divider,
+.input,
+.close,
+.banner,
+.dropdown a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: white;
+  background: #0009;
+  border-radius: 50%;
+}
+.banner {
+  background:
+    linear-gradient(90deg, #090806ec, transparent),
+    linear-gradient(0deg, var(--surface), transparent 46%),
+    var(--gmt-banner) center 57% / cover;
+  height: 115px;
+  padding: 0 30px;
+  color: white;
+  font: 23px var(--bengali);
+}
+.form {
+  padding: 3px 30px 26px;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+.form h2 {
+  font:
+    600 26px/1.3 Inter,
+    sans-serif;
+  letter-spacing: -0.7px;
+}
+.form p {
+  font-size: 13px;
+  margin: 6px 0 19px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.google,
+.form [type="submit"] {
+  border-radius: 24px;
+  height: 45px;
+  font-size: 14px;
+  justify-content: center;
+  font-weight: 600;
+}
+.google {
+  background: #fff;
+  color: #171717;
+  border: 1px solid #0002;
+}
+.google:hover {
+  background: #eee;
+}
+.divider {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 12px 0;
+}
+.divider:before,
+.divider:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--muted) 22%, transparent);
+}
+.names {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.form label,
+.edit label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 14px;
+}
+.input {
+  background: var(--bg);
+  height: 44px;
+  padding: 0 13px;
+  color: var(--muted);
+  border: 1px solid color-mix(in srgb, var(--muted) 24%, transparent);
+  border-radius: 10px;
+  margin-top: 6px;
+}
+.input:focus-within {
+  border-color: var(--gold);
+}
+.input input {
+  outline: none;
+  border: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 400;
+}
+.input button {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0 3px;
+}
+.code {
+  text-align: center;
+  letter-spacing: 0.55em;
+}
+.switch,
+.options,
+.resend {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+.switch {
+  margin-top: 18px;
+}
+.switch button,
+.options button,
+.resend {
+  color: var(--gold);
+  font-weight: 500;
+}
+.switch button:hover,
+.options button:hover,
+.resend:hover {
+  text-decoration: underline;
+}
+.options {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.options,
+.resend,
+.error {
+  margin-bottom: 16px;
+}
+.error,
+.form [role="alert"] {
+  color: #ff947a;
+  font-size: 13px;
+}
+.menu {
+  position: relative;
+}
+.dropdown {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  background: var(--surface);
+  box-shadow: 0 12px 45px #0006;
+  width: 235px;
+  padding: 17px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.dropdown small {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.dropdown a {
+  padding: 9px;
+  border-radius: 8px;
+}
+.dropdown a:hover {
+  background: var(--surface2);
+}
+.dropdown button {
+  display: flex !important;
+  width: 100%;
+  margin-top: 12px;
+}
+.edit {
+  max-width: 380px;
+  margin-top: 18px;
+}
+.edit button {
+  margin-right: 10px;
+}
+@media (max-width: 480px) {
+  .banner {
+    height: 95px;
+    padding: 0 20px;
+  }
+  .form {
+    padding: 6px 20px 20px;
+  }
+  .input input {
+    font-size: 16px;
+  }
+  .options {
+    font-size: 12px;
+  }
+}

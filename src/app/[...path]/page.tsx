@@ -1,5 +1,10 @@
+import { headers } from "next/headers";
+import {ChannelPage} from "@/components/channel";
+import {ShortsPage} from "@/components/upload-tabs";
+import {AccountPage} from "@/components/auth-form";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import {profileSlug} from "@/lib/people";
+import { notFound,redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getCatalog } from "@/lib/catalog";
 import { catalogGenres } from "@/lib/editorial";
@@ -34,13 +39,18 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
 export default async function Page({params,searchParams}:Props){
  const path=await decodedPath(params),[route,id]=path,query=Object.fromEntries(Object.entries(await searchParams).map(([k,v])=>[k,Array.isArray(v)?v[0]:v||""]));const authEnabled=Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY&&process.env.CLERK_SECRET_KEY);
  if(path.length>2)notFound();
- if(["explore","stories","search","latest","trending"].includes(route)&&!id){return <Explorer key={`${route}-${JSON.stringify(query)}`} initial={{...query,...(route==="trending"?{sort:query.sort||"views"}:{})}} title={route==="latest"?"Fresh from the thek":route==="trending"?"The stories people return to":route==="search"?"A world waiting to be found":route==="stories"?"Every story has a place":"Follow your curiosity"} subtitle={route==="trending"?"Ranked by official YouTube metrics when available. Reference entries have no fabricated popularity counts.":undefined}/>;}
- if(route==="story"&&id){const {stories}=await getCatalog();const story=stories.find(s=>s.slug===id||s.id===id);if(!story)notFound();return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@type":"CreativeWork",name:story.title,inLanguage:"bn",url:`${siteOrigin}/story/${encodeURIComponent(story.slug)}`,isBasedOn:story.source,...(story.author!=="Credits in original description"?{author:{"@type":"Person",name:story.author}}:{})}).replace(/</g,"\\u003c")}}/><StoryDetail key={story.id} story={story}/></>;}
+ if((route==="posts"||route==="live")&&!id)return <ChannelPage tab={route}/>;
+ if(route==="shorts"&&!id)return <ShortsPage/>;
+ if(authEnabled&&!id&&["sign-in","sign-up","sso-callback"].includes(route))return <AccountPage route={route}/>;
+ if(["explore","stories","search","latest","trending"].includes(route)&&!id){return <Explorer ranking={route==="trending"?"views":route==="latest"?"latest":undefined} key={`${route}-${JSON.stringify(query)}`} initial={{...query,...(route==="trending"?{sort:query.sort||"views"}:{})}} title={route==="latest"?"Fresh from the thek":route==="trending"?"The stories people return to":route==="search"?"A world waiting to be found":route==="stories"?"Every story has a place":"Follow your curiosity"} subtitle={route==="trending"?"Ranked by official YouTube metrics when available. Reference entries have no fabricated popularity counts.":undefined}/>;}
+ if(route==="story"&&id){const {stories}=await getCatalog();const story=stories.find(s=>s.slug===id||s.id===id);if(!story)notFound();return <><script nonce={(await headers()).get("x-nonce") ?? undefined} type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@type":"CreativeWork",name:story.title,inLanguage:"bn",url:`${siteOrigin}/story/${encodeURIComponent(story.slug)}`,isBasedOn:story.source,...(story.author!=="Credits in original description"?{author:{"@type":"Person",name:story.author}}:{})}).replace(/</g,"\\u003c")}}/><StoryDetail key={story.id} story={story}/></>;}
  if(route==="genres"&&!id)return <GenreDirectory/>;
  if(route==="genre"&&id){const catalog=await getCatalog();const genre=catalogGenres(catalog.resources).find(g=>g.slug===id);if(!genre)notFound();return <Explorer initial={{...query,genre:id}} title={`${genre.name}${genre.bn?` · ${genre.bn}`:""}`} subtitle={genre.description}/>;}
  if(["authors","artists","characters"].includes(route)&&!id)return <Directory kind={route as "authors"|"artists"|"characters"}/>;
  if((route==="author"||route==="artist"||route==="character")&&id){
    const kind = `${route}s` as const;
+   const canonical=profileSlug(kind,id);
+   if(canonical!==id)redirect(`/${route}/${canonical}`);
    const profile = publicProfiles(await getCatalog(), kind).find(p => p.slug === id || slugify(p.name) === id);
    if(!profile) notFound();
    return <Directory kind={kind} slug={profile.slug}/>;

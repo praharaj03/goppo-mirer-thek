@@ -1,5 +1,10 @@
+import { personName, storyAuthors } from "./people";
 import type { Story } from "./types";
-export interface StoryFilters { q?: string; genre?: string; author?: string; artist?: string; character?: string; series?: string; year?: string; format?: string; duration?: string; sort?: string; episode?: string; minViews?: string; minLikes?: string; status?: string }
+export type UploadType = "videos" | "shorts";
+export function uploadsOfType(stories:Story[],type:UploadType){
+  return stories.filter(s=>Boolean(s.isShort)===(type==="shorts"));
+}
+export interface StoryFilters { upload?: UploadType; q?: string; genre?: string; author?: string; artist?: string; character?: string; series?: string; year?: string; format?: string; duration?: string; sort?: string; episode?: string; minViews?: string; minLikes?: string; status?: string }
 export const aliases: Record<string, string[]> = {
   taranath: ["তারানাথ", "taranath", "taranather"], sherlock: ["শার্লক", "sherlock", "holmes"], byomkesh: ["ব্যোমকেশ", "byomkesh", "chiriyakhana"], aranyak: ["আরণ্যক", "aranyak"], tagore: ["রবীন্দ্রনাথ", "rabindranath", "tagore"], parineeta: ["পরিণীতা", "parineeta"]
 };
@@ -11,12 +16,15 @@ export function searchTerms(query: string) {
 }
 export function filterStories(stories: Story[], f: StoryFilters) {
   const terms = searchTerms(f.q || "");
+  const author=f.author && personName("authors",f.author);
+  const artist=f.artist && personName("artists",f.artist);
   const filtered = stories.filter(s => {
-    const text = [s.title, s.titleBn, s.officialTitle, s.author, s.character, s.series, ...s.artists, ...s.genres].join(" ").toLowerCase().normalize("NFC");
+    const text = [s.title, s.titleBn, s.officialTitle, ...storyAuthors(s), s.character, s.series, ...s.artists, ...s.genres].join(" ").toLowerCase().normalize("NFC");
     if (terms.length && !terms.some(t => text.includes(t))) return false;
+    if (f.upload==="shorts" && !s.isShort || f.upload==="videos" && s.isShort) return false;
     if (f.genre && !s.genres.includes(f.genre)) return false;
-    if (f.author && s.author !== f.author) return false;
-    if (f.artist && !s.artists.includes(f.artist)) return false;
+    if (author && !storyAuthors(s).includes(author)) return false;
+    if (artist && !s.artists.includes(artist)) return false;
     if (f.character && s.character !== f.character) return false;
     if (f.series && s.series !== f.series) return false;
     if (f.year && !s.publishedAt.startsWith(f.year)) return false;
@@ -43,4 +51,11 @@ export function filterStories(stories: Story[], f: StoryFilters) {
       default: return b.publishedAt.localeCompare(a.publishedAt);
     }
   });
+}
+
+// Only records with an official publication timestamp or metric belong in ranked shelves.
+export function rankedUploads(stories: Story[], sort:"latest"|"views"|"likes"|"comments"){
+  return filterStories(stories.filter(s=>sort==="latest"
+    ? Boolean(s.fromFeed||s.fetchedAt) && Number.isFinite(Date.parse(s.publishedAt))
+    : Number.isFinite(s[sort])),{sort});
 }
