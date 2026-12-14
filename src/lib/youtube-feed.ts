@@ -1,5 +1,5 @@
 import { XMLParser } from "fast-xml-parser";
-import { CHANNEL_ID, normalizeStory } from "./editorial";
+import { CHANNEL_ID, VIDEO_PLAYLIST_ID, normalizeStory } from "./editorial";
 import type { Story } from "./types";
 
 type FeedEntry = {
@@ -34,15 +34,12 @@ export function mergeFeed(stories: Story[], xml: string): Story[] {
     const title = entry.title.replaceAll("&amp;", "&").replaceAll("&quot;", '"').replaceAll("&apos;", "'");
     const original = records.get(id) || normalizeStory(id, title);
     const url = entry.link?.find((link) => link["@_rel"] === "alternate")?.["@_href"];
-    const isShort =
-      url === "https://www.youtube.com/shorts/" + id
-        ? true
-        : url === "https://www.youtube.com/watch?v=" + id
-        ? false
-        : original.isShort;
+    if (url && !url.startsWith("https://www.youtube.com/watch?v=" + id)) {
+      records.delete(id);
+      continue;
+    }
     records.set(id, {
       ...original,
-      isShort,
       views,
       publishedAt: new Date(entry.published).toISOString(),
       fromFeed: true,
@@ -54,7 +51,7 @@ export function mergeFeed(stories: Story[], xml: string): Story[] {
 // The public Atom feed covers only the latest uploads. Never use its order as an all-time ranking.
 export async function withRecentUploads(stories: Story[]) {
   try {
-    const response = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`, {
+    const response = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${VIDEO_PLAYLIST_ID}`, {
       next: { revalidate: 300 },
       signal: AbortSignal.timeout(4000),
     });

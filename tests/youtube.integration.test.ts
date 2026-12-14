@@ -9,9 +9,9 @@ function video(n:number){return {id:`video${String(n).padStart(6,"0")}`,snippet:
 beforeEach(()=>{vi.stubEnv("YOUTUBE_API_KEY","test-key-not-a-real-secret");mocks.settingsLock.mockResolvedValue({});mocks.quota.mockResolvedValue({count:1});mocks.logCreate.mockResolvedValue({updateOne:mocks.logUpdate});});
 describe("full archive synchronization",()=>{
  it("follows all upload pages, batches videos, preserves playlist ordering and unavailable metrics",async()=>{
-  const calls:URL[]=[];vi.stubGlobal("fetch",vi.fn(async(input:URL)=>{const u=new URL(String(input));calls.push(u);let result:unknown={items:[]};const resource=u.pathname.split("/").at(-1);if(resource==="channels")result={items:[{id:CHANNEL_ID,snippet:{title:"Mir Afsar Ali",description:"Creator description",thumbnails:{}},contentDetails:{relatedPlaylists:{uploads:"uploads-id"}},statistics:{subscriberCount:"2090000",viewCount:"430388353",videoCount:"1805"}}]};if(resource==="playlistItems"&&u.searchParams.get("playlistId")==="uploads-id"){const second=u.searchParams.get("pageToken")==="page-2";result={items:(second?[51]:Array.from({length:50},(_,i)=>i+1)).map(n=>({contentDetails:{videoId:video(n).id}})),...(second?{}:{nextPageToken:"page-2"})};}if(resource==="playlistItems"&&u.searchParams.get("playlistId")==="UUSH"+CHANNEL_ID.slice(2))result={items:[{contentDetails:{videoId:video(2).id}}]};if(resource==="videos")result={items:(u.searchParams.get("id")||"").split(",").map(id=>video(Number(id.slice(5))))};if(resource==="playlists")result={items:[{id:"official-list",snippet:{title:"Official shelf",description:"Ordered",thumbnails:{}},contentDetails:{itemCount:2}}]};if(resource==="playlistItems"&&u.searchParams.get("playlistId")==="official-list")result={items:[{contentDetails:{videoId:video(2).id}},{contentDetails:{videoId:video(1).id}}]};return {ok:true,json:async()=>result};}));
+  const calls:URL[]=[];vi.stubGlobal("fetch",vi.fn(async(input:URL)=>{const u=new URL(String(input));calls.push(u);let result:unknown={items:[]};const resource=u.pathname.split("/").at(-1);if(resource==="channels")result={items:[{id:CHANNEL_ID,snippet:{title:"Mir Afsar Ali",description:"Creator description",thumbnails:{}},contentDetails:{relatedPlaylists:{uploads:"uploads-id"}},statistics:{subscriberCount:"2090000",viewCount:"430388353",videoCount:"1805"}}]};if(resource==="playlistItems"&&u.searchParams.get("playlistId")==="UULF"+CHANNEL_ID.slice(2)){const second=u.searchParams.get("pageToken")==="page-2";result={items:(second?[51]:Array.from({length:50},(_,i)=>i+1)).map(n=>({contentDetails:{videoId:video(n).id}})),...(second?{}:{nextPageToken:"page-2"})};}if(resource==="videos")result={items:(u.searchParams.get("id")||"").split(",").map(id=>video(Number(id.slice(5))))};if(resource==="playlists")result={items:[{id:"official-list",snippet:{title:"Official shelf",description:"Ordered",thumbnails:{}},contentDetails:{itemCount:2}}]};if(resource==="playlistItems"&&u.searchParams.get("playlistId")==="official-list")result={items:[{contentDetails:{videoId:video(2).id}},{contentDetails:{videoId:video(80).id}},{contentDetails:{videoId:video(1).id}}]};return {ok:true,json:async()=>result};}));
   const result=await syncYouTube("full");expect(result.videos).toBe(51);expect(result.playlists).toBe(1);expect(calls.filter(u=>u.pathname.endsWith("/videos")).map(u=>(u.searchParams.get("id")||"").split(",").length)).toEqual([50,1]);expect(calls.find(u=>u.pathname.endsWith("/channels"))?.searchParams.get("id")).toBe(CHANNEL_ID);expect(mocks.storyBulk.mock.calls.map(([batch])=>batch.length)).toEqual([50,1]);
-  const first=mocks.storyBulk.mock.calls[0][0][0].updateOne.update.$set.youtube;expect(first).not.toHaveProperty("thumbnail");expect(mocks.playlistUpdate.mock.calls[0][1].data).not.toHaveProperty("thumbnail");expect(first.isShort).toBe(false);expect(mocks.storyBulk.mock.calls[0][0][1].updateOne.update.$set.youtube.isShort).toBe(true);expect(first.views).toBeNull();expect(first.likes).toBeNull();expect(first.embeddable).toBe(false);expect(mocks.playlistUpdate.mock.calls[0][1].data.videoIds).toEqual([video(2).id,video(1).id]);expect(mocks.storyMany).toHaveBeenCalledWith({id:{$nin:expect.any(Array)}},{$set:{available:false},$unset:{youtube:""}});expect(mocks.storyDelete).toHaveBeenCalled();expect(mocks.logUpdate).toHaveBeenCalledWith(expect.objectContaining({status:"success",videos:51}));
+  const first=mocks.storyBulk.mock.calls[0][0][0].updateOne.update.$set.youtube;expect(first).not.toHaveProperty("thumbnail");expect(mocks.playlistUpdate.mock.calls[0][1].data).not.toHaveProperty("thumbnail");expect(first).not.toHaveProperty("isShort");expect(mocks.storyBulk.mock.calls[0][0][1].updateOne.filter.id).toBe(video(2).id);expect(first.views).toBeNull();expect(first.likes).toBeNull();expect(first.embeddable).toBe(false);expect(mocks.playlistUpdate.mock.calls[0][1].data.videoIds).toEqual([video(2).id,video(1).id]);expect(mocks.storyMany).toHaveBeenCalledWith({id:{$nin:expect.any(Array)}},{$set:{available:false},$unset:{youtube:""}});expect(mocks.storyDelete).toHaveBeenCalled();expect(mocks.logUpdate).toHaveBeenCalledWith(expect.objectContaining({status:"success",videos:51}));
  });
  it("stops before a network call when the local quota is exhausted",async()=>{mocks.quota.mockResolvedValue({count:8001});const f=vi.fn();vi.stubGlobal("fetch",f);await expect(youtube("videos",{id:"test"})).rejects.toThrow("budget");expect(f).not.toHaveBeenCalled();});
  it("fails explicitly without a key",async()=>{vi.stubEnv("YOUTUBE_API_KEY","");await expect(syncYouTube()).rejects.toThrow("YOUTUBE_API_KEY");});
@@ -19,23 +19,27 @@ describe("full archive synchronization",()=>{
  it("rejects a handle resolving to another channel before changing the archive",async()=>{vi.stubGlobal("fetch",vi.fn(async()=>({ok:true,json:async()=>({items:[{id:"different-channel"}]})})));await expect(syncYouTube()).rejects.toThrow("approved Mir Afsar Ali channel");expect(mocks.storyBulk).not.toHaveBeenCalled();expect(mocks.storyMany).not.toHaveBeenCalled();});
 });
 
-it("refreshes uploads, Shorts and premieres once across concurrent release checks",async()=>{
+it("refreshes only regular videos once across concurrent release checks",async()=>{
   vi.stubEnv("MONGODB_URI","test");
   const fetchPage=vi.fn(async(input:URL)=>{
     const url=new URL(input);
     const premiere=video(1);
     const items=url.pathname.endsWith("/videos")
-      ?[{...premiere,snippet:{...premiere.snippet,liveBroadcastContent:"upcoming"},liveStreamingDetails:{scheduledStartTime:"2026-12-15T12:00:00Z"}},video(2)]
-      :(url.searchParams.get("playlistId")==="UUSH"+CHANNEL_ID.slice(2)?[2]:[1,2]).map(n=>({contentDetails:{videoId:video(n).id}}));
+      ?[{...premiere,snippet:{...premiere.snippet,liveBroadcastContent:"upcoming"},liveStreamingDetails:{scheduledStartTime:"2026-12-15T12:00:00Z"}},
+        video(3), {...video(4),snippet:{...video(4).snippet,liveBroadcastContent:"live"}},
+        {...video(5),liveStreamingDetails:{actualStartTime:"2026-12-01T12:00:00Z"}},
+        {...video(6),status:{privacyStatus:"private"}}]
+      :[1,3,4,5,6].map(n=>({contentDetails:{videoId:video(n).id}}));
     return {ok:true,json:async()=>({items})};
   });
   vi.stubGlobal("fetch",fetchPage);
   mocks.settingsLock.mockResolvedValueOnce({}).mockResolvedValueOnce(null);
   mocks.settingsUpdate.mockResolvedValueOnce({upsertedCount:0});
   await Promise.all([refreshReleases(),refreshReleases()]);
-  expect(fetchPage).toHaveBeenCalledTimes(3);
+  expect(fetchPage).toHaveBeenCalledTimes(2);
+  expect(fetchPage.mock.calls[0][0].searchParams.get("playlistId")).toBe("UULF"+CHANNEL_ID.slice(2));
   expect(mocks.storyBulk).toHaveBeenCalledTimes(1);
-  const [first,second]=mocks.storyBulk.mock.calls[0][0];
-  expect(first.updateOne.update.$set.youtube).toMatchObject({broadcast:"upcoming",scheduledAt:"2026-12-15T12:00:00Z",isShort:false});
-  expect(second.updateOne.update.$set.youtube.isShort).toBe(true);
+  expect(mocks.storyBulk.mock.calls[0][0].map((op:{updateOne:{filter:{id:string}}})=>op.updateOne.filter.id)).toEqual([video(3).id,video(5).id]);
+  const details=fetchPage.mock.calls.find(([url])=>url.pathname.endsWith("/videos"));
+  expect(details?.[0].searchParams.get("id")?.split(",")).not.toContain(video(2).id);
 });

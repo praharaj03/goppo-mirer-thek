@@ -8,7 +8,8 @@ import { BookOpen, Ghost, Heart, ListMusic, Mic2, ScanFace, Users } from "lucide
 import { useCatalog } from "./providers";
 import { authorBn, catalogGenres, genres } from "@/lib/editorial";
 import { slugify } from "@/lib/utils";
-import { useLibrary, useNotice } from "@/lib/store";
+import { toast } from "sonner";
+import { useLibrary } from "@/lib/store";
 import { PageHeading, EmptyState } from "./shared";
 import { PersonPortrait, portraitFor } from "./portrait";
 import { Explorer } from "./explorer";
@@ -82,7 +83,7 @@ export function Directory({ kind, slug }: { kind: "authors" | "artists" | "chara
               onClick={() => {
                 if(!requireLibrary())return;
                 toggle(kind === "authors" ? "savedAuthors" : "savedArtists", name);
-                useNotice.getState().show("Your followed profiles have been updated.");
+                toast.success("Your followed profiles have been updated.");
               }}
             >
               <Heart

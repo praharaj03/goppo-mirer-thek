@@ -2,17 +2,23 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
-import { MotionConfig } from "framer-motion";
-import { CheckCircle2, X } from "lucide-react";
+import { MotionConfig } from "motion/react";
+import { toast, Toaster } from "sonner";
 import type { Catalog } from "@/lib/types";
 import { SignInDialog } from "./auth-form";
-import { useMember, emptyLibrary, useLibrary, useNotice } from "@/lib/store";
+import { useMember, emptyLibrary, useLibrary } from "@/lib/store";
+import {registerPage} from "./player/queue";
 import { chooseCloudLibrary } from "@/lib/library-sync";
+const toastOffset = { bottom: "calc(var(--dock-space) + var(--mobile-nav) + 16px)" };
 const CatalogContext = createContext<Catalog | null>(null);
 export function useCatalog() {
   const catalog = useContext(CatalogContext);
   if (!catalog) throw new Error("Catalog provider is missing");
   return catalog;
+}
+export function PageCatalog({catalog,children}:{catalog:Catalog;children:ReactNode}){
+  useEffect(()=>registerPage(catalog.stories),[catalog.stories]);
+  return <CatalogContext.Provider value={catalog}>{children}</CatalogContext.Provider>;
 }
 export function Providers({
   catalog,
@@ -24,16 +30,6 @@ export function Providers({
   children: ReactNode;
 }) {
   const router = useRouter();
-  // A keyboard convenience only. Authorization always runs on the server.
-  useEffect(() => {
-    function shortcuts(event: KeyboardEvent) {
-      const key = event.key.toLowerCase();
-      if (key === "f12" || (((event.ctrlKey && event.shiftKey) || (event.metaKey && event.altKey))
-          && ["i", "j", "c"].includes(key))) event.preventDefault();
-    }
-    window.addEventListener("keydown", shortcuts, true);
-    return () => window.removeEventListener("keydown", shortcuts, true);
-  }, []);
   useEffect(() => {
     let stopped = false,
       checking = false;
@@ -61,30 +57,26 @@ export function Providers({
       window.removeEventListener("online", check);
     };
   }, [catalog.releaseVersion, router]);
-  const message = useNotice((s) => s.message),
-    dismiss = useNotice((s) => s.dismiss);
   useEffect(() => {
-    if (!message) return;
-    const timer = setTimeout(dismiss, 5000);
-    return () => clearTimeout(timer);
-  }, [message, dismiss]);
-  useEffect(() => {
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+    const network=()=>navigator.onLine?toast.dismiss("offline"):toast("Offline · Reconnect to browse or sync.",{id:"offline",duration:Infinity});
+    network();
+    window.addEventListener("online",network);window.addEventListener("offline",network);
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).catch(() => {});
+    return ()=>{window.removeEventListener("online",network);window.removeEventListener("offline",network)};
   }, []);
   return (
     <CatalogContext.Provider value={catalog}>
       <MotionConfig reducedMotion="user">
         {authEnabled ? <LibrarySync /> : null}
         {children}
-        {message ? (
-          <div className="toast" role="status">
-            <CheckCircle2 size={19} />
-            <span>{message}</span>
-            <button onClick={dismiss} className="icon-button" aria-label="Dismiss notification">
-              <X size={17} />
-            </button>
-          </div>
-        ) : null}
+        <Toaster
+          position="bottom-right"
+          offset={toastOffset}
+          mobileOffset={toastOffset}
+          duration={5000}
+          closeButton
+          toastOptions={{ closeButtonAriaLabel: "Dismiss notification" }}
+        />
       </MotionConfig>
     </CatalogContext.Provider>
   );
@@ -105,6 +97,8 @@ function LibrarySync() {
   const [loaded, setLoaded] = useState<string | null>(null);
   const last = useRef("");
   const revision = useRef(0);
+  const writes = useRef(Promise.resolve());
+  const generation = useRef(0);
   const owner = useLibrary((s) => s.cloudOwner);
   const data = useLibrary((s) => s.data),
     ready = useLibrary((s) => s.ready);
@@ -114,6 +108,7 @@ function LibrarySync() {
       setLoaded(null);
       return;
     }
+    generation.current++;
     let active = true;
     fetch("/api/library", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
@@ -135,7 +130,7 @@ function LibrarySync() {
         if (!active) return;
         const local = useLibrary.getState();
         if (!local.cloudOwner) local.replace(local.data, local.revision, userId);
-        useNotice.getState().show("Cloud sync is unavailable. Your library is saved on this device.");
+        toast.warning("Cloud sync is unavailable. Your library is saved on this device.");
       });
     return () => {
       active = false;
@@ -145,6 +140,7 @@ function LibrarySync() {
     if (!userId || loaded !== userId || !isLoaded) return;
     // After deletion the next edit starts a new library at revision zero.
     if (!owner && useMember.getState().signedIn) {
+      generation.current++;
       last.current = JSON.stringify(emptyLibrary);
       revision.current = 0;
       useLibrary.getState().replace(data, 0, userId);
@@ -153,8 +149,10 @@ function LibrarySync() {
     if (owner !== userId) return;
     const serialized = JSON.stringify(data);
     if (serialized === last.current) return;
-    const timer = setTimeout(async () => {
-      if (useLibrary.getState().cloudOwner !== userId) return;
+    const epoch = generation.current;
+    const timer = setTimeout(() => {
+      writes.current = writes.current.then(async () => {
+      if (epoch!==generation.current || useLibrary.getState().cloudOwner !== userId || useLibrary.getState().data!==data) return;
       try {
         const response = await fetch("/api/library", {
           method: "PUT",
@@ -162,18 +160,23 @@ function LibrarySync() {
           body: JSON.stringify({ data, revision: revision.current }),
         });
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error);
-        if (useLibrary.getState().cloudOwner !== userId) return;
+        if (!response.ok) {
+          if(response.status===409){
+            setLoaded(null);
+            generation.current++;
+          }
+          throw new Error(result.error);
+        }
+        if (epoch!==generation.current || useLibrary.getState().cloudOwner !== userId) return;
         revision.current = result.revision;
         useLibrary.getState().setRevision(result.revision);
         last.current = serialized;
       } catch (error) {
-        useNotice
-          .getState()
-          .show(
-            error instanceof Error ? error.message : "Sync failed. Your changes are saved on this device.",
-          );
+        toast.error(
+          error instanceof Error ? error.message : "Sync failed. Your changes are saved on this device.",
+        );
       }
+      });
     }, 1200);
     return () => clearTimeout(timer);
   }, [data, userId, loaded, owner, isLoaded]);

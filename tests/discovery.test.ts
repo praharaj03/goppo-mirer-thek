@@ -14,7 +14,7 @@ describe("bilingual story discovery",()=>{
 describe("YouTube metadata normalization",()=>{
  it.each([["PT3H7M56S",11276],["PT38M53S",2333],["PT45S",45],["invalid",0]])("parses %s",(iso,n)=>expect(parseDuration(iso as string)).toBe(n));
  it("preserves missing metrics as null",()=>{const s=normalizeStory("abcdefghijk","A story");expect(s.views).toBeNull();expect(s.likes).toBeNull();expect(s.comments).toBeNull();});
- it.each([["#GMTShorts EP 43","short"],["#GoppoMirerThek Trailer","trailer"],["#GoppoMirerThek EP 51","story"],["Award Winning Stories Full Episode","compilation"],["An unrelated upload","other"]])("distinguishes %s",(title,result)=>expect(inferFormat(title)).toBe(result));
+ it.each([["#GMTShorts EP 43","story"],["#GoppoMirerThek Trailer","trailer"],["#GoppoMirerThek EP 51","story"],["Award Winning Stories Full Episode","compilation"],["An unrelated upload","other"]])("distinguishes %s",(title,result)=>expect(inferFormat(title)).toBe(result));
  it("keeps IDs exact while generating safe bilingual slugs",()=>{expect(slugify("তারানাথ: A Story!")).toBe("তারানাথ-a-story");expect(normalizeStory("cMy63zEbB_s","Title").slug).toContain("cMy63zEbB_s");});
 });
 describe("server validation",()=>{

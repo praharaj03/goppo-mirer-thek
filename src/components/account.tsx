@@ -4,7 +4,8 @@ import { useClerk, useUser } from "@clerk/nextjs";
 import { LogIn, LogOut, UserRound, Library, Settings, Pencil } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useLibrary, useNotice } from "@/lib/store";
+import { toast } from "sonner";
+import { useLibrary } from "@/lib/store";
 import { SignInDialog, accountError } from "./auth-form";
 import Link from "./ui/navigation-link";
 import styles from "./account.module.css";
@@ -21,7 +22,7 @@ function SignOut() {
       try { localStorage.removeItem("gmt-searches"); } catch { /* Storage is disabled. */ }
       router.refresh();
     } catch (error) {
-      useNotice.getState().show(accountError(error));
+      toast.error(accountError(error));
     } finally {
       setBusy(false);
     }

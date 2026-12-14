@@ -36,7 +36,7 @@ export async function attachPodcast(stories: Story[]) {
     if (!response.ok) return stories;
     const tracks = podcastTracks(await response.text());
     return stories.map((s) => {
-      if (s.isShort || s.media || !s.duration) return s;
+      if (s.media || !s.duration) return s;
       const key = episodeKey(s.description);
       const track = key && tracks.get(key);
       return track && Math.abs(track.duration - s.duration) < Math.max(60, s.duration * 0.05)

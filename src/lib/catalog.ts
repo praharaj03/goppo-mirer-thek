@@ -1,17 +1,27 @@
 import { youtubeThumbnail, isUpload } from "./images";
 import {createHash} from "node:crypto";
-import {refreshReleases} from "./youtube";
+
 import { creditedStory } from "./credits";
 import { attachPodcast } from "./podcast";
 import { personName,profileSlug } from "./people";
 import { readdir } from "node:fs/promises";
 import { withRecentUploads } from "./youtube-feed";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
+const publicResourcesFor=unstable_cache(async (kind:string)=>{
+  await connectDB();
+  const rows=await Resources[kind].find({published:true})
+    .select("slug name nameBn description image source createdAt publishedAt -_id").lean();
+  return JSON.parse(JSON.stringify(rows));
+},["public-profiles-v1"],{tags:["catalog"],revalidate:60});
 import reference from "@/data/catalog.json";
 import type { Catalog, Story } from "./types";
-import { normalizeStory } from "./editorial";
+import { normalizeStory, VIDEO_PLAYLIST_ID } from "./editorial";
 import { connectDB } from "./db";
 import { EditorialModel, PlaylistModel, Resources, SettingsModel, StoryModel } from "./models";
+import { videoPlaylistIds } from "./youtube";
+// Older snapshots mixed channel formats. Verify those IDs until the next full sync.
+const legacyVideoIds = unstable_cache(videoPlaylistIds, [VIDEO_PLAYLIST_ID], { revalidate: 3600 });
 async function readCatalog(): Promise<Catalog> {
   const fallback: Catalog = {
     stories: reference.stories.map(s => normalizeStory(s.id, s.title, { duration: s.duration, publishedAt: s.publishedAt, episode: s.episode ?? undefined, artists: s.artists, format: s.format as Story["format"], source: `https://www.youtube.com/watch?v=${s.id}` })),
@@ -22,25 +32,37 @@ async function readCatalog(): Promise<Catalog> {
   if (!process.env.MONGODB_URI) return fallback;
   try {
     await connectDB();
-    await refreshReleases().catch(()=>console.warn("Could not refresh recent GMT releases. Using the saved archive."));
+
     const cutoff = new Date(Date.now() - 30 * 86400000);
-    const [records, metadata, playlists, channel, sync, publicResources, siteSettings] = await Promise.all([
-      StoryModel.find({ available: true, fetchedAt: { $gt: cutoff } }).lean(),
+    const [cached, metadata, playlists, channel, sync, publicResources, siteSettings] = await Promise.all([
+      // Exclude legacy records immediately, even before the next full sync.
+      StoryModel.find({
+        available: true, fetchedAt: { $gt: cutoff },
+        "youtube.isShort": { $ne: true }, "youtube.broadcast": null,
+      }).select("-youtube.isShort -youtube.broadcast -youtube.startedAt -youtube.scheduledAt -_id").lean(),
       EditorialModel.find({ published: true }).lean(),
       PlaylistModel.find({ fetchedAt: { $gt: cutoff } }).lean(),
       SettingsModel.findOne({ key: "channel", updatedAt: { $gt: cutoff } }).lean(),
       SettingsModel.findOne({ key: "lastSync" }).lean(),
-      Promise.all(Object.entries(Resources).map(async([kind,model])=>[kind,await model.find({published:true}).sort(kind==="posts"?{createdAt:-1}:{}).select("slug name nameBn description image source createdAt publishedAt -_id").lean()])),
+      Promise.all(Object.keys(Resources).map(async kind=>[kind,await publicResourcesFor(kind)])),
       SettingsModel.find({key:{$in:["site","homepage"]}}).lean()
     ]);
+    const legacy = cached.some(row => !row.videoPlaylist) ? new Set(await legacyVideoIds()) : null;
+    const records = cached.filter(row => row.videoPlaylist === VIDEO_PLAYLIST_ID || legacy?.has(row.id));
     const byId = new Map(metadata.map(m => [m.videoId, m]));
     const baseStories=records.length?records.map(record=>({...normalizeStory(record.id,record.youtube.officialTitle,record.youtube),fetchedAt:record.fetchedAt.toISOString()})):sync?.value?[]:fallback.stories;
     const stories = baseStories.map(story => {
       const edit = byId.get(story.id);
       const editorial = edit ? Object.fromEntries(Object.entries(edit).filter(([key]) => ["title", "titleBn", "author", "artists", "genres", "character", "series", "format", "synopsis", "episode", "featured"].includes(key))) : {};
-      return { ...story, ...editorial, editorialSource: edit?.source||story.editorialSource } as Story;
+      const format = editorial.format ?? story.format;
+      return { ...story, ...editorial, format: format === "short" ? "story" : format, editorialSource: edit?.source||story.editorialSource } as Story;
     });
-    return { stories, playlists: playlists.map(({data}) => ({...data,thumbnail:youtubeThumbnail(data.videoIds?.[0])})), channel: channel?.value || fallback.channel, source: records.length||sync?.value?"youtube-api":"reference-catalog", lastSync: sync?.value || null, resources:JSON.parse(JSON.stringify(Object.fromEntries(publicResources))), homepage:siteSettings.find(s=>s.key==="homepage")?.value,site:siteSettings.find(s=>s.key==="site")?.value };
+    const available = new Set(stories.map(story => story.id));
+    const videoPlaylists = playlists.flatMap(({data}) => {
+      const videoIds = data.videoIds.filter((id:string) => available.has(id));
+      return videoIds.length ? [{...data, videoIds, count:videoIds.length, thumbnail:youtubeThumbnail(videoIds[0])}] : [];
+    });
+    return { stories, playlists: videoPlaylists, channel: channel?.value || fallback.channel, source: records.length||sync?.value?"youtube-api":"reference-catalog", lastSync: sync?.value || null, resources:JSON.parse(JSON.stringify(Object.fromEntries(publicResources))), homepage:siteSettings.find(s=>s.key==="homepage")?.value,site:siteSettings.find(s=>s.key==="site")?.value };
   } catch { return fallback; }
 }
 async function loadCatalog():Promise<Catalog>{
@@ -60,12 +82,6 @@ async function loadCatalog():Promise<Catalog>{
     for (const profile of profiles) if (profile.image && !isUpload(profile.image)) delete profile.image;
   }
   if(catalog.source==="reference-catalog")stories=await withRecentUploads(stories);
-  else if(stories.some(s=>s.isShort===undefined)){
-    // Enrich older syncs with feed links without replacing Data API metrics.
-    const recent=await withRecentUploads([]);
-    const types=new Map(recent.map(s=>[s.id,s.isShort]));
-    stories=stories.map(s=>types.has(s.id)?{...s,isShort:types.get(s.id)??s.isShort}:s);
-  }
   stories = stories.map(creditedStory);
   for(const kind of ["artists","authors"]){
     if(!catalog.resources?.[kind])continue;
@@ -73,8 +89,8 @@ async function loadCatalog():Promise<Catalog>{
       ...profile, name:personName(kind,profile.name), slug:profileSlug(kind,profile.slug)
     }));
   }
-  const versions=stories.map(s=>[s.id,s.officialTitle,s.broadcast,s.startedAt,s.scheduledAt,s.isShort].join(":")).sort();
-  catalog.releaseVersion=createHash("sha256").update(JSON.stringify([catalog.lastSync,versions,catalog.resources?.posts,catalog.resources?.announcements])).digest("hex").slice(0,20);
+  const versions=stories.map(s=>[s.id,s.officialTitle,s.publishedAt].join(":")).sort();
+  catalog.releaseVersion=createHash("sha256").update(JSON.stringify([catalog.lastSync,versions,catalog.resources?.announcements])).digest("hex").slice(0,20);
   if(!media.length)return {...catalog,stories:await attachPodcast(stories)};
   const files=new Set(media);
   return {...catalog,stories:await attachPodcast(stories.map(story=>{

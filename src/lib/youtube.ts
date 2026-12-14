@@ -1,12 +1,14 @@
+import { acquireLease } from "./lease";
+import { AsyncLocalStorage } from "node:async_hooks";
+const usage = new AsyncLocalStorage<{calls:number}>();
 import { connectDB } from "./db";
-import { CHANNEL_ID, normalizeStory } from "./editorial";
+import { CHANNEL_ID, VIDEO_PLAYLIST_ID, normalizeStory } from "./editorial";
 import { parseDuration } from "./utils";
 import { PlaylistModel, RateLimitModel, SettingsModel, StoryModel, SyncLogModel } from "./models";
 import { HttpError } from "./errors";
 import type { Channel, OfficialPlaylist } from "./types";
 
 interface Video {
-  liveStreamingDetails?: { scheduledStartTime?: string; actualStartTime?: string };
   id: string;
   snippet: {
     liveBroadcastContent?: "none" | "live" | "upcoming";
@@ -30,7 +32,6 @@ interface YouTubeResponse<T> {
 interface ChannelRecord {
   id: string;
   snippet: { title: string; description: string; thumbnails: Record<string, { url: string }> };
-  contentDetails: { relatedPlaylists: { uploads: string } };
   statistics: {
     subscriberCount?: string;
     hiddenSubscriberCount?: boolean;
@@ -51,6 +52,8 @@ export async function youtube<T>(
   if (!process.env.YOUTUBE_API_KEY)
     throw new HttpError(503, "YouTube synchronization needs YOUTUBE_API_KEY.");
   await connectDB();
+  for(let attempt=0;;attempt++){
+    if(attempt) await new Promise(resolve=>setTimeout(resolve,300*2**(attempt-1)+Math.random()*150));
   const day = new Date().toISOString().slice(0, 10);
   const quota = await RateLimitModel.findOneAndUpdate(
     { key: `youtube:${day}` },
@@ -63,8 +66,17 @@ export async function youtube<T>(
   Object.entries(params).forEach(([k, v]) =>
     url.searchParams.set(k, v),
   );
-  const response = await fetch(url, { headers: { "X-Goog-Api-Key": process.env.YOUTUBE_API_KEY }, redirect: "error", cache: "no-store", signal: AbortSignal.timeout(20000) });
+  const job = usage.getStore();
+  if(job)job.calls++;
+  let response: Response;
+  try {
+    response = await fetch(url, { headers: { "X-Goog-Api-Key": process.env.YOUTUBE_API_KEY }, redirect: "error", cache: "no-store", signal: AbortSignal.timeout(20000) });
+  } catch {
+    if(attempt<2)continue;
+    throw new HttpError(502,"YouTube did not respond.");
+  }
   if (!response.ok) {
+    if(attempt<2 && (response.status===429 || response.status>=500))continue;
     if (response.status === 403)
       throw new HttpError(
         429,
@@ -72,10 +84,14 @@ export async function youtube<T>(
       );
     throw new HttpError(response.status === 404 ? 404 : 502, "YouTube could not complete this request.");
   }
-  return response.json();
+  const body = await response.json();
+  if(!Array.isArray(body.items)) throw new HttpError(502,"Incomplete YouTube response.");
+  return body;
+  }
 }
 async function allPages<T>(resource: string, params: Record<string, string>) {
   const items: T[] = [];
+  const tokens = new Set<string>();
   let pageToken: string | undefined;
   do {
     const page = await youtube<T>(resource, {
@@ -85,29 +101,20 @@ async function allPages<T>(resource: string, params: Record<string, string>) {
     });
     items.push(...page.items);
     pageToken = page.nextPageToken;
+    if (pageToken && tokens.has(pageToken)) throw new HttpError(502, "Repeated playlist page.");
+    if (pageToken) tokens.add(pageToken);
   } while (pageToken);
   return items;
 }
-// YouTube may not expose a channel's generated Shorts playlist. Its absence
-// should not prevent the main uploads playlist from synchronizing.
-async function getShortIds(channelId: string) {
-  try {
-    const items = await allPages<PlaylistItem>("playlistItems", {
-      part: "contentDetails",
-      playlistId: "UUSH" + channelId.slice(2),
-    });
-    return items.length ? new Set(items.map((item) => item.contentDetails.videoId)) : null;
-  } catch (error) {
-    if (error instanceof HttpError && error.status === 404) return null;
-    throw error;
-  }
+export async function videoPlaylistIds() {
+  const items = await allPages<PlaylistItem>("playlistItems", {
+    part: "contentDetails", playlistId: VIDEO_PLAYLIST_ID,
+  });
+  if (!items.length) throw new HttpError(502, "The video playlist is unavailable.");
+  return [...new Set(items.map(item => item.contentDetails.videoId))];
 }
-function uploadStory(v: Video, shortIds: Set<string> | null) {
+function uploadStory(v: Video) {
   return normalizeStory(v.id, v.snippet.title, {
-    broadcast: v.snippet.liveBroadcastContent === "none" ? undefined : v.snippet.liveBroadcastContent,
-    scheduledAt: v.liveStreamingDetails?.scheduledStartTime,
-    startedAt: v.liveStreamingDetails?.actualStartTime,
-    isShort: v.snippet.thumbnails.shortsAspectRatio ? true : shortIds?.has(v.id),
     description: v.snippet.description,
     publishedAt: v.snippet.publishedAt,
     duration: parseDuration(v.contentDetails.duration),
@@ -120,15 +127,22 @@ function uploadStory(v: Video, shortIds: Set<string> | null) {
   });
 }
 
-async function saveUploads(videos: Video[], shortIds: Set<string> | null) {
+async function saveUploads(ids: string[], checkLease: () => Promise<void>) {
+  const { items: videos } = await youtube<Video>("videos", {
+    part: "snippet,contentDetails,statistics,status",
+    id: ids.join(","),
+  });
+  await checkLease();
   const updates = videos
-    .filter((v) => v.snippet.channelId === CHANNEL_ID && v.status.privacyStatus === "public")
+    .filter((v) => ids.includes(v.id) && v.snippet.channelId === CHANNEL_ID &&
+      v.status.privacyStatus === "public" &&
+      (!v.snippet.liveBroadcastContent || v.snippet.liveBroadcastContent === "none"))
     .map((v) => {
-      const { thumbnail: _thumbnail, ...story } = uploadStory(v, shortIds);
+      const { thumbnail: _thumbnail, ...story } = uploadStory(v);
       return {
         updateOne: {
           filter: { id: v.id },
-          update: { $set: { slug: story.slug, youtube: story, fetchedAt: new Date(), available: true } },
+          update: { $set: { slug: story.slug, videoPlaylist: VIDEO_PLAYLIST_ID, youtube: story, expiresAt:new Date(Date.now()+29*86400000), fetchedAt: new Date(), available: true } },
           upsert: true,
         },
       };
@@ -141,64 +155,32 @@ async function saveUploads(videos: Video[], shortIds: Set<string> | null) {
 // archive sync still reconciles older uploads, deletions and playlists.
 export async function refreshReleases() {
   if (!process.env.YOUTUBE_API_KEY || !process.env.MONGODB_URI) return;
-  const now = Date.now();
-  const lock = await SettingsModel.findOneAndUpdate(
-    { key: "releaseCheck", "value.next": { $lte: now } },
-    { $set: { value: { next: now + 300000 } } },
-    { returnDocument: "after" },
-  );
-  if (!lock) {
-    const inserted = await SettingsModel.updateOne(
-      { key: "releaseCheck" },
-      { $setOnInsert: { value: { next: now + 300000 } } },
-      { upsert: true },
-    );
-    if (!inserted.upsertedCount) return;
-  }
+  await connectDB();
+  const lease=await acquireLease(true);
+  if(!lease)return;
+  try {
   const page = await youtube<PlaylistItem>("playlistItems", {
     part: "contentDetails",
-    playlistId: "UU" + CHANNEL_ID.slice(2),
+    playlistId: VIDEO_PLAYLIST_ID,
     maxResults: "50",
   });
   const ids = page.items.map((item) => item.contentDetails.videoId);
   if (!ids.length) return;
-  const [videos, shorts] = await Promise.all([
-    youtube<Video>("videos", {
-      part: "snippet,contentDetails,statistics,status,liveStreamingDetails",
-      id: ids.join(","),
-    }),
-    youtube<PlaylistItem>("playlistItems", {
-      part: "contentDetails",
-      playlistId: "UUSH" + CHANNEL_ID.slice(2),
-      maxResults: "50",
-    }).catch((error) => {
-      if (error instanceof HttpError && error.status === 404) return null;
-      throw error;
-    }),
-  ]);
-  const shortIds = shorts?.items.length ? new Set(shorts.items.map((i) => i.contentDetails.videoId)) : null;
-  await saveUploads(videos.items, shortIds);
+  await saveUploads(ids, lease.check);
+  await SettingsModel.updateOne({key:"lastReleaseCheck"},{value:new Date().toISOString()},{upsert:true});
+  } finally { await lease.release(); }
 }
 export async function syncYouTube(mode: "full" | "incremental" = "full") {
   if (!process.env.YOUTUBE_API_KEY)
     throw new HttpError(503, "Add YOUTUBE_API_KEY to enable synchronization.");
   await connectDB();
-  const lock = await SettingsModel.findOneAndUpdate(
-    {
-      key: "syncLock",
-      $or: [{ "value.expiresAt": { $lt: Date.now() } }, { "value.expiresAt": { $exists: false } }],
-    },
-    { $set: { value: { expiresAt: Date.now() + 300000 } } },
-    { returnDocument: "after" },
-  );
-  if (!lock) {
-    try {
-      await SettingsModel.create({ key: "syncLock", value: { expiresAt: Date.now() + 300000 } });
-    } catch {
-      throw new HttpError(409, "A synchronization is already running. Please wait for it to finish.");
-    }
-  }
+  const lease = await acquireLease();
+  if(!lease) throw new HttpError(409,"A synchronization is already running.");
+  const job = {calls:0};
+  return usage.run(job, async()=>{
+  try {
   const log = await SyncLogModel.create({
+    mode,
     status: "running",
     startedAt: new Date(),
     videos: 0,
@@ -208,7 +190,7 @@ export async function syncYouTube(mode: "full" | "incremental" = "full") {
   let total = 0;
   try {
     const result = await youtube<ChannelRecord>("channels", {
-      part: "snippet,contentDetails,statistics",
+      part: "snippet,statistics",
       ...(process.env.YOUTUBE_CHANNEL_HANDLE
         ? { forHandle: process.env.YOUTUBE_CHANNEL_HANDLE }
         : { id: CHANNEL_ID }),
@@ -232,78 +214,82 @@ export async function syncYouTube(mode: "full" | "incremental" = "full") {
       fetchedAt: new Date().toISOString(),
       source: "youtube-api",
     };
-    await SettingsModel.updateOne({ key: "channel" }, { value: channelData }, { upsert: true });
-    const shortIds = await getShortIds(channel.id);
+    await lease.check();
+    await SettingsModel.updateOne({ key: "channel" }, { value: channelData,expiresAt:new Date(Date.now()+29*86400000) }, { upsert: true });
+    const videoIds = await videoPlaylistIds();
+    const requested = mode === "full" ? videoIds : videoIds.slice(0, 150);
     const seen = new Set<string>();
-    let pageToken: string | undefined;
-    let pages = 0;
-    do {
-      const page = await youtube<PlaylistItem>("playlistItems", {
-        part: "contentDetails",
-        playlistId: channel.contentDetails.relatedPlaylists.uploads,
-        maxResults: "50",
-        ...(pageToken ? { pageToken } : {}),
-      });
-      const ids = page.items.map((i) => i.contentDetails.videoId);
-      if (ids.length) {
-        const videos = await youtube<Video>("videos", {
-          part: "snippet,contentDetails,statistics,status,liveStreamingDetails",
-          id: ids.join(","),
-        });
-        const saved = await saveUploads(videos.items, shortIds);
-        for (const id of saved) seen.add(id);
-        total += saved.length;
+    for (let offset = 0; offset < requested.length; offset += 50) {
+      const ids = requested.slice(offset, offset + 50);
+      const saved = await saveUploads(ids, lease.check);
+      for (const id of saved) seen.add(id);
+      total = seen.size;
+      await log.updateOne({ videos: total, apiCalls: job.calls });
+      if (mode === "incremental") {
+        const missing = ids.filter(id => !seen.has(id));
+        if (missing.length) await StoryModel.updateMany({ id: { $in: missing } }, { $set: { available: false }, $unset: { youtube: "" } });
       }
-      pageToken = page.nextPageToken;
-      pages++;
-      if (mode === "incremental" && pages >= 3) break;
-    } while (pageToken);
+    }
+    if(!total) throw new HttpError(502,"No public uploads returned. Reconciliation skipped.");
+    await lease.check();
     if (mode === "full")
       await StoryModel.updateMany(
         { id: { $nin: [...seen] } },
         { $set: { available: false }, $unset: { youtube: "" } },
       );
+    // A partial refresh must retain older videos in official playlists.
+    const allowed = new Set(videoIds);
+    for (const id of requested) if (!seen.has(id)) allowed.delete(id);
     const lists = await allPages<PlaylistRecord>("playlists", {
       part: "snippet,contentDetails",
       channelId: CHANNEL_ID,
     });
+    const savedLists: string[] = [];
     for (const list of lists) {
       const entries = await allPages<PlaylistItem>("playlistItems", {
         part: "contentDetails",
         playlistId: list.id,
       });
+      const videoIds = entries.map(i => i.contentDetails.videoId)
+        .filter(id => allowed.has(id));
+      if (!videoIds.length) continue;
       const data: Omit<OfficialPlaylist, "thumbnail"> = {
         id: list.id,
         title: list.snippet.title,
         description: list.snippet.description,
 
-        count: list.contentDetails.itemCount,
-        videoIds: entries.map((i) => i.contentDetails.videoId),
+        count: videoIds.length,
+        videoIds,
       };
-      await PlaylistModel.updateOne({ id: list.id }, { data, fetchedAt: new Date() }, { upsert: true });
+      await lease.check();
+      savedLists.push(list.id);
+      await log.updateOne({playlists:savedLists.length,apiCalls:job.calls});
+      await PlaylistModel.updateOne({ id: list.id }, { data, fetchedAt: new Date(),expiresAt:new Date(Date.now()+29*86400000) }, { upsert: true });
     }
-    await PlaylistModel.deleteMany({ id: { $nin: lists.map((l) => l.id) } });
+    await lease.check();
+    await PlaylistModel.deleteMany({ id: { $nin: savedLists } });
     await StoryModel.deleteMany({ fetchedAt: { $lt: new Date(Date.now() - 30 * 86400000) } });
     const stamp = new Date().toISOString();
-    await SettingsModel.updateOne({ key: "lastSync" }, { value: stamp }, { upsert: true });
+    for(const key of ["lastSync","lastSuccessfulSync",mode==="full"?"lastFullSync":"lastIncrementalSync"])
+      await SettingsModel.updateOne({ key }, { value: stamp }, { upsert: true });
     await log.updateOne({
-      status: "success",
+      status: "success", apiCalls:job.calls,
       finishedAt: new Date(),
       videos: total,
-      playlists: lists.length,
+      playlists: savedLists.length,
       message: `${mode} synchronization completed`,
     });
-    return { videos: total, playlists: lists.length, lastSync: stamp };
+    return { videos: total, playlists: savedLists.length, lastSync: stamp };
   } catch (error) {
     await log.updateOne({
-      status: "error",
+      status: "error", apiCalls:job.calls,
       finishedAt: new Date(),
       videos: total,
       message:
         error instanceof HttpError ? error.message : "Synchronization failed. Check server configuration.",
     });
     throw error;
-  } finally {
-    await SettingsModel.updateOne({ key: "syncLock" }, { value: { expiresAt: 0 } });
   }
+  } finally {await lease.release()}
+  });
 }

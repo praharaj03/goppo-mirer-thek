@@ -55,7 +55,6 @@ export function readCredits(description: string) {
 
 export function creditedStory(story: Story): Story {
   if (
-    story.isShort ||
     story.format === "trailer" ||
     /\b(?:title song|soundtrack|music video|behind[- ]the[- ]scenes)\b/i.test(story.officialTitle)
   )

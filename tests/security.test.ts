@@ -39,15 +39,13 @@ it("derives thumbnails from the ID even for an older stored record", () => {
   expect(story.thumbnail).toBe("https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg");
 });
 
-it("orders uploads, premieres, new live sessions and published community news without old or future items", () => {
+it("orders video releases and announcements without old or future items", () => {
   const date = (day: number) => new Date(Date.UTC(2026, 11, day)).toISOString();
   const catalog: Catalog = {
     stories: [
       normalizeStory("abcdefghijk","Older", {publishedAt:date(1)}),
-      normalizeStory("abcdefghijl","Short", {publishedAt:date(4),isShort:true}),
-      normalizeStory("abcdefghijm","Live", {publishedAt:date(1),broadcast:"live",startedAt:date(5)}),
       normalizeStory("abcdefghijn","Later", {publishedAt:date(15)}),
-      normalizeStory("abcdefghijo","Premiere", {publishedAt:date(6),broadcast:"upcoming"}),
+      normalizeStory("abcdefghijo","Video", {publishedAt:date(6)}),
     ],
     resources:{
       posts:[{name:"News",slug:"news",source:"https://youtube.com",createdAt:date(1),publishedAt:date(7)}],
@@ -58,7 +56,7 @@ it("orders uploads, premieres, new live sessions and published community news wi
   };
   expect(newReleases(catalog,null)).toEqual([]);
   const latest = newReleases(catalog,date(2),Date.parse(date(10)));
-  expect(latest.map(item=>item.title)).toEqual(["News","Premiere","Live","Short","Notice"]);
-  expect(latest[0].href).toBe("/posts#news");
+  expect(latest.map(item=>item.title)).toEqual(["Video","Notice"]);
+  expect(latest[0].href).toBe("/story/video-abcdefghijo");
   expect(newReleases(catalog,date(7),Date.parse(date(10)))).toEqual([]);
 });

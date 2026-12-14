@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { CHANNEL_ID, normalizeStory } from "../src/lib/editorial";
 import { mergeFeed } from "../src/lib/youtube-feed";
-import { filterStories, rankedUploads, uploadsOfType } from "../src/lib/discovery";
+import { rankedUploads } from "../src/lib/discovery";
 
 const entry = (id: string, day: string, views?: number, channel = CHANNEL_ID) => `<entry>
 <yt:channelId>${channel}</yt:channelId><yt:videoId>${id}</yt:videoId>
@@ -51,7 +51,7 @@ it("includes full archive records with YouTube timestamps and zero views", () =>
   expect(rankedUploads([story], "views")).toEqual([story]);
 });
 
-it("separates Shorts using the YouTube link even when videos carry the GMT Shorts label", () => {
+it("rejects non-video links while keeping regular GMT Shorts episodes", () => {
   const regular = entry("aaaaaaaaaaa", "20", 12).replace(
     "<entry>",
     '<entry><link rel="alternate" href="https://www.youtube.com/watch?v=aaaaaaaaaaa"/>',
@@ -61,14 +61,8 @@ it("separates Shorts using the YouTube link even when videos carry the GMT Short
     '<entry><link rel="self" href="other"/><link rel="alternate" href="https://www.youtube.com/shorts/bbbbbbbbbbb"/>',
   );
   const stories = mergeFeed(
-    [normalizeStory("aaaaaaaaaaa", "Story #GMTShorts", { duration: 2340, format: "short" })],
+    [normalizeStory("aaaaaaaaaaa", "Story #GMTShorts", { duration: 2340 })],
     "<feed>" + regular + short + "</feed>",
   );
-  expect(uploadsOfType(stories, "videos")).toMatchObject([
-    { id: "aaaaaaaaaaa", isShort: false, format: "short" },
-  ]);
-  expect(filterStories(stories, { upload: "shorts" })).toMatchObject([{ id: "bbbbbbbbbbb", isShort: true }]);
-  expect(filterStories(rankedUploads(stories, "views"), { upload: "videos" }).map((s) => s.views)).toEqual([
-    12,
-  ]);
+  expect(stories).toMatchObject([{ id: "aaaaaaaaaaa", format: "story", views: 12 }]);
 });

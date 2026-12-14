@@ -34,7 +34,7 @@ Add credentials only to `.env.local` locally and your hosting environment in pro
 
 The approved channel ID is **`UCkvRE7QapbwT97rFj40u1Dw`**. The integration rejects a handle resolving to a different channel. Fetching public videos does not require Mir’s Google account or channel-owner OAuth.
 
-The sync uses `channels.list`, the channel’s uploads playlist, complete `playlistItems.list` pagination, `videos.list` batches of at most 50, and paginated `playlists.list`. Public comments load on demand with `commentThreads.list`. It never uses expensive per-video searches to enumerate the archive.
+The sync uses `channels.list`, the channel's Videos playlist, complete `playlistItems.list` pagination, `videos.list` batches of at most 50, and paginated `playlists.list`. Public comments load on demand with `commentThreads.list`. It never uses expensive per-video searches to enumerate the archive.
 
 Missing likes, views, or comments remain `null`; hidden subscriber counts remain unavailable. A full sync removes cached data for inaccessible/deleted uploads. API records older than 30 days are excluded from the public catalog and deleted during synchronization.
 
@@ -53,7 +53,7 @@ YouTube data, editorial records, and personal libraries are stored separately. T
 
 ### Channel updates
 
-Active pages check `/api/releases` every two minutes and when the page becomes visible again. With MongoDB and the YouTube API configured, a shared five-minute interval limits checks of the latest 50 uploads. Daily archive sync reconciles older videos and playlists. Live and upcoming broadcasts appear when the uploads feed includes them. YouTube does not expose Community posts through its public Data API. Publish authorized items in **Admin → Posts** with a title, description and original post URL.
+Active pages check `/api/releases` every two minutes and when the page becomes visible again. With MongoDB and the YouTube API configured, a shared five-minute interval limits checks of the latest 50 uploads. Daily archive sync reconciles older videos and playlists. Only regular videos appear in the catalog, playlists, rankings, and playback queues. Synchronization and the public feed use the channel's Videos playlist. Completed premieres remain available as videos.
 
 ### Clerk authentication
 
@@ -145,7 +145,7 @@ HTML uses per-request script nonces. Production disallows inline event handlers 
 
 ## GMT release alerts
 
-Enable GMT release notifications in the bell or Settings. A second opt-in enables browser notifications on supported secure devices while the site is open. Unread releases appear on return. The site polls every two minutes with a five-minute shared YouTube refresh interval. Background tabs may be throttled. Community posts and announcements appear when an administrator publishes them. Closing the bell marks the list as read.
+Enable GMT release notifications in the bell or Settings. A second opt-in enables browser notifications on supported secure devices while the site is open. Unread releases appear on return. The site polls every two minutes with a five-minute shared YouTube refresh interval. Background tabs may be throttled. The bell lists new videos and published site announcements. Closing the bell marks the list as read.
 
 ## Editorial review
 

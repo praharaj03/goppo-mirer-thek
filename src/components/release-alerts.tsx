@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useLibrary, useNotice } from "@/lib/store";
+import { toast } from "sonner";
+import { useLibrary } from "@/lib/store";
 import { artwork } from "@/lib/images";
 import type { Release } from "@/lib/releases";
 
@@ -24,7 +25,7 @@ export function useReleaseAlerts(events: Release[]) {
       const latest = fresh[0];
       const message = fresh.length > 1 ? fresh.length + " new GMT updates" : latest.label + " · " + latest.title;
       localStorage.setItem(delivered, JSON.stringify([...fresh.map(e => e.key), ...previous].slice(0, Math.max(500, events.length))));
-      useNotice.getState().show(message);
+      toast.info(message);
       if (browserAlertsEnabled() && "serviceWorker" in navigator) {
         void navigator.serviceWorker.ready.then(registration => registration.showNotification("Goppo Mir-er Thek", {
           body: message, tag: "gmt-release", icon: artwork("/icon-192.png"),

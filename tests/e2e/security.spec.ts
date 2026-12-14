@@ -22,7 +22,7 @@ test("private API responses stay uncached and mutations require a browser origin
 });
 
 test("the bell opts in and the app uses remote images",async ({page}) => {
-  await page.goto("/");
+  await page.goto("/",{waitUntil:"domcontentloaded"});
   await expect(page.locator(".hero-art")).toHaveAttribute("src", /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\//);
   await expect(page.locator(".story-image").first()).toHaveAttribute("src",/^https:\/\/i\.ytimg\.com\/vi\//);
   const bell = page.getByRole("button",{name:"Notifications",exact:true});

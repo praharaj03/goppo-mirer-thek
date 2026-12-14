@@ -1,10 +1,7 @@
 "use client";
 import { shareStory, watchOnYouTube } from "./share";
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
-import { filterStories } from "@/lib/discovery";
 import { RainControl } from "./rain-control";
-import WakeSlider from "./ui/WakeSlider";
 import Image from "next/image";
 import Link from "@/components/ui/navigation-link";
 import {
@@ -13,69 +10,33 @@ import {
   Youtube,
   Ellipsis,
   Heart,
-  RotateCcw,
-  RotateCw,
   ChevronDown,
   ChevronUp,
   ExternalLink,
   ListMusic,
   Maximize2,
-  Pause,
-  Play,
-  SkipBack,
-  SkipForward,
-  Volume2,
   X,
   GripVertical,
 } from "lucide-react";
-import { requireLibrary, useLibrary, useMember, useNotice, usePlayer } from "@/lib/store";
+import { toast } from "sonner";
+import { requireLibrary, useLibrary, useMember, usePlayer } from "@/lib/store";
 import { duration, youtubeUrl } from "@/lib/utils";
 import { useCatalog } from "./providers";
-interface MediaPlayer {
-  playVideo: () => void;
-  pauseVideo: () => void;
-  seekTo: (time: number, allow: boolean) => void;
-  getCurrentTime: () => number;
-  getDuration: () => number;
-  getPlayerState: () => number;
-  getVolume?: () => number;
-  isMuted?: () => boolean;
-  setVolume: (volume: number) => void;
-  setPlaybackRate: (rate: number) => void;
-  destroy: () => void;
-  getIframe: () => HTMLElement;
-}
-declare global {
-  interface Window {
-    YT?: { Player: new (element: HTMLElement, options: Record<string, unknown>) => MediaPlayer };
-    onYouTubeIframeAPIReady?: () => void;
-  }
-}
-let apiPromise: Promise<void> | undefined;
-function loadAPI() {
-  return (apiPromise ??= new Promise<void>((resolve, reject) => {
-    if (window.YT?.Player) {
-      resolve();
-      return;
-    }
-    window.onYouTubeIframeAPIReady = resolve;
-    const script = document.createElement("script");
-    script.src = "https://www.youtube.com/iframe_api";
-    script.onerror = () => {
-      apiPromise = undefined;
-      reject(new Error("YouTube couldn’t load. Open the original video to keep listening."));
-    };
-    document.head.appendChild(script);
-  }));
-}
+import { loadAPI, type MediaPlayer, youtubePlayer } from "./player/youtube";
+import { nativePlayer } from "./player/native";
+import { useQueueStories, navigate } from "./player/queue";
+import { Transport, VolumeControl } from "./player/controls";
+import { usePreferences, savePosition } from "./player/preferences";
 export function Player() {
   const requestId = usePlayer((s) => s.requestId);
-  const { stories } = useCatalog(),
+  const { stories:previews } = useCatalog(),
     current = usePlayer((s) => s.current),
+    dismissed = usePlayer((s) => s.dismissed),
     activeQueue = usePlayer((s) => s.queue),
     play = usePlayer((s) => s.play),
     close = usePlayer((s) => s.close),
     setQueue = usePlayer((s) => s.setQueue);
+  const stories=useQueueStories(previews,current,activeQueue,requestId,close);
   const [playing, setPlaying] = useState(false),
     [position, setPosition] = useState(0),
     [total, setTotal] = useState(0),
@@ -99,29 +60,24 @@ export function Player() {
   const [ready, setReady] = useState(false);
   const [previewQueue, setPreviewQueue] = useState(() => {
     const first =
-      stories.find((s) => s.media?.audio && !s.isShort) ||
+      stories.find((s) => s.media?.audio) ||
       stories.find((s) => s.id === "BGrdMnh2pEs") ||
-      stories.find((s) => !s.isShort) ||
       stories[0];
     return first
       ? [
           first.id,
           ...stories
-            .filter((s) => s.id !== first.id && !!s.isShort === !!first.isShort && s.format === "story")
+            .filter((s) => s.id !== first.id && s.format === "story")
             .slice(0, 8)
             .map((s) => s.id),
         ]
       : [];
   });
-  const onShorts = usePathname() === "/shorts";
-  const [shortPreview, setShortPreview] = useState(() =>
-    filterStories(stories, { upload: "shorts", sort: "latest" })
-      .slice(0, 24)
-      .map((s) => s.id),
-  );
-  const queue = current ? activeQueue : onShorts ? shortPreview : previewQueue;
-  const story = stories.find((s) => s.id === (current || queue[0]));
-  const media = story?.media;
+  const queue = current ? activeQueue : previewQueue;
+  const selected = stories.find((s) => s.id === (current || queue[0]));
+  // Keep the dock and its audio controls mounted while queue details arrive.
+  const story = selected ?? (current ? previews[0] : undefined);
+  const media = selected?.media;
   const [failedAudio, setFailedAudio] = useState<number | null>(null);
   const podcast = media?.audio?.startsWith("https://sphinx.acast.com/");
   const useVideo = podcast && (expanded || failedAudio === requestId);
@@ -165,20 +121,11 @@ export function Player() {
   };
   const saved = useLibrary((s) => !!story && s.data.favorites.includes(story.id));
   const toggle = useLibrary((s) => s.toggle);
-  const preferences = useRef({ speed, volume });
-  useEffect(() => {
-    preferences.current = { speed, volume };
-  }, [speed, volume]);
-  const navigate = (delta: number) => {
-    const state = usePlayer.getState(),
-      i = state.queue.indexOf(state.current || "");
-    const next = state.queue[i + delta];
-    if (next) state.play(next, state.queue);
-  };
+  const preferences=usePreferences(speed,volume);
   useEffect(() => {
     setReady(false);
     setQueueOpen(false);
-    if (!current || !container.current) return;
+    if (!current || !selected || !container.current) return;
     const resume = handoff.current?.request === requestId ? handoff.current : null;
     handoff.current = null;
     if (!direct && !expanded && !resume) window.scrollTo({ top: 0, behavior: "instant" });
@@ -270,59 +217,12 @@ export function Player() {
         element.onpause = () => events.onStateChange({ data: 2 });
         element.onended = () => events.onStateChange({ data: 0 });
         element.onerror = events.onError;
-        player.current = {
-          playVideo: () => {
-            void element.play().catch(events.onError);
-          },
-          pauseVideo: () => element.pause(),
-          seekTo: (time) => {
-            if (Math.abs(element.currentTime - time) > 0.1) element.currentTime = time;
-          },
-          getCurrentTime: () => element.currentTime,
-          getDuration: () => (Number.isFinite(element.duration) ? element.duration : 0),
-          getPlayerState: () => (element.paused ? 2 : 1),
-          setVolume: (value) => {
-            if (element.muted && value > 0) element.muted = false;
-            element.volume = value / 100;
-          },
-          setPlaybackRate: (rate) => {
-            element.playbackRate = rate;
-          },
-          getIframe: () => element,
-          destroy: () => {
-            element.onplay =
-              element.onpause =
-              element.onended =
-              element.onvolumechange =
-              element.onloadedmetadata =
-              element.onerror =
-                null;
-            if (audio) return;
-            element.pause();
-            element.removeAttribute("src");
-            element.load();
-            element.remove();
-          },
-        };
+        player.current = nativePlayer(element,!!audio,events.onError);
         if (!audio) node.replaceWith(element);
         if (element.getAttribute("src") !== direct) element.src = direct;
         else if (element.readyState >= 1) element.onloadedmetadata(new Event("loadedmetadata"));
       } else if (window.YT) {
-        player.current = new window.YT.Player(node, {
-          videoId: current,
-          host: "https://www.youtube-nocookie.com",
-          width: "100%",
-          height: "100%",
-          playerVars: {
-            autoplay: resume?.playing === false ? 0 : 1,
-            playsinline: 1,
-            origin: window.location.origin,
-            controls: 1,
-            ...(resume ? { start: Math.floor(resume.position) } : {}),
-            rel: 0,
-          },
-          events,
-        });
+        player.current = youtubePlayer(node,current,resume,events);
       }
       interval = setInterval(() => {
         const p = player.current;
@@ -340,13 +240,7 @@ export function Player() {
         setPosition(pos);
         setTotal(dur);
         if (p.getPlayerState() === 1 && ++ticks % 15 === 0 && dur > 0)
-          useLibrary.getState().progress({
-            id: current,
-            position: pos,
-            duration: dur,
-            updatedAt: new Date().toISOString(),
-            completed: dur > 0 && pos / dur > 0.95,
-          });
+          savePosition(current,pos,dur);
       }, 1000);
     };
     initialize().catch((e) => {
@@ -363,28 +257,22 @@ export function Player() {
         const pos = p.getCurrentTime(),
           dur = p.getDuration();
         if (dur > 0 && pos > 0)
-          useLibrary.getState().progress({
-            id: current,
-            position: pos,
-            duration: dur,
-            updatedAt: new Date().toISOString(),
-            completed: dur > 0 && pos / dur > 0.95,
-          });
+          savePosition(current,pos,dur);
       }
       p?.destroy();
       player.current = null;
     };
-  }, [current, requestId, direct, media?.video, podcast]);
+  }, [current, requestId, direct, media?.video, podcast, selected?.id]);
   useEffect(() => {
-    document.body.classList.toggle("has-player", Boolean(current));
-    return () => document.body.classList.remove("has-player");
-  }, [current]);
-  useEffect(() => {
-    if (!current) setExpanded(false);
-  }, [current]);
+    if (dismissed) {
+      setExpanded(false);
+      setVolumeOpen(false);
+      setQueueOpen(false);
+    }
+  }, [dismissed]);
   if (!story) return null;
   const index = queue.indexOf(story.id);
-  const updateQueue = current ? setQueue : onShorts ? setShortPreview : setPreviewQueue;
+  const updateQueue = current ? setQueue : setPreviewQueue;
   const elapsed = current ? position : 0;
   const length = (current && total) || story.duration;
   const seek = (value: number) => {
@@ -404,11 +292,12 @@ export function Player() {
   };
   return (
     <section
-      className={`playback ${story.isShort ? "short-player" : ""} ${expanded ? "expanded" : ""}`}
+      className={`playback ${expanded ? "expanded" : ""}`}
+      inert={dismissed}
       aria-label={direct ? "GMT story player" : "YouTube story player"}
     >
       {current && podcast && <audio key={requestId} ref={podcastAudio} preload="auto" hidden />}
-      {current && (
+      {current && selected && (
         <div className="inline-video" hidden={!!direct && !expanded && !error}>
           <div className="video-toolbar">
             <span>{story.titleBn || story.title}</span>
@@ -416,11 +305,9 @@ export function Player() {
               <button
                 className="quality-help"
                 onClick={() =>
-                  useNotice
-                    .getState()
-                    .show(
-                      "In the video, open Settings ⚙ and choose Quality. Available resolutions depend on the video and device.",
-                    )
+                  toast.info(
+                    "In the video, open Settings ⚙ and choose Quality. Available resolutions depend on the video and device.",
+                  )
                 }
                 aria-label="Video quality options"
               >
@@ -444,9 +331,6 @@ export function Player() {
             >
               <Maximize2 size={16} />
             </button>
-            <button className="icon-button" onClick={close} aria-label="Close player">
-              <X size={18} />
-            </button>
           </div>
           <div className="player-video" ref={container} />
           {error && (
@@ -459,7 +343,7 @@ export function Player() {
           )}
         </div>
       )}
-      <div className="player-dock">
+      <div className="player-dock" aria-busy={!selected}>
         <div className="track">
           {current && (!direct || media?.video || podcast) ? (
             <button
@@ -512,68 +396,7 @@ export function Player() {
             <Youtube size={21} />
           </a>
         </div>
-        <div className="transport">
-          <div className="player-controls">
-            <button
-              className="icon-button"
-              onClick={() => play(queue[index - 1], queue)}
-              disabled={index <= 0}
-              aria-label="Previous story"
-            >
-              <SkipBack size={19} fill="currentColor" />
-            </button>
-            <button
-              className="icon-button jump"
-              onClick={() => seek(elapsed - 15)}
-              aria-label="Back 15 seconds"
-            >
-              <RotateCcw size={22} />
-              <span>15</span>
-            </button>
-            <button
-              className="player-play"
-              onClick={startOrPause}
-              disabled={!!current && !ready && !error}
-              aria-label={current && playing ? "Pause" : "Play"}
-            >
-              {current && playing ? (
-                <Pause size={19} fill="currentColor" />
-              ) : (
-                <Play size={19} fill="currentColor" />
-              )}
-            </button>
-            <button
-              className="icon-button jump"
-              onClick={() => seek(elapsed + 15)}
-              aria-label="Forward 15 seconds"
-            >
-              <RotateCw size={22} />
-              <span>15</span>
-            </button>
-            <button
-              className="icon-button"
-              onClick={() => play(queue[index + 1], queue)}
-              disabled={index < 0 || index >= queue.length - 1}
-              aria-label="Next story"
-            >
-              <SkipForward size={19} fill="currentColor" />
-            </button>
-          </div>
-          <div className="timeline">
-            <span>{duration(elapsed, true)}</span>
-            <input
-              className="seek"
-              style={{ backgroundSize: `${(100 * elapsed) / Math.max(length, 1)}% 100%` }}
-              type="range"
-              min="0"
-              max={Math.max(length, 1)}
-              value={elapsed}
-              onChange={(e) => seek(Number(e.target.value))}
-              aria-label="Seek story"
-            />
-            <span>{duration(length, true)}</span>
-          </div>
-        </div>
+        <Transport {...{play,queue,index,elapsed,length,seek,current,ready,error,playing,startOrPause}}/>
         <div className="player-tools">
           <select
             value={speed}
@@ -607,16 +430,11 @@ export function Player() {
                     },
                   ],
                 });
-                useNotice.getState().show("Moment bookmarked in your library.");
+                toast.success("Moment bookmarked in your library.");
               }}
               aria-label="Bookmark current moment"
             >
               <BookmarkPlus size={18} />
-            </button>
-          )}
-          {current && direct && !expanded && !error && (
-            <button className="icon-button" aria-label="Close player" onClick={close}>
-              <X size={18} />
             </button>
           )}
           <button
@@ -632,7 +450,7 @@ export function Player() {
             <ListMusic size={21} />
           </button>
           <RainControl
-            playing={Boolean(current && playing && !error)}
+            playing={Boolean(current && selected && playing && !error)}
             onOpen={() => {
               setQueueOpen(false);
               setVolumeOpen(false);
@@ -676,40 +494,10 @@ export function Player() {
               Listen on YouTube
             </a>
           </div>
-          <Volume2 size={19} className="volume-icon" />
-          <button
-            className="icon-button volume-toggle"
-            aria-label={hardwareVolume ? "Device volume" : "Adjust volume"}
-            aria-expanded={volumeOpen}
-            onClick={() => {
-              setVolumeOpen(!volumeOpen);
-              setQueueOpen(false);
-            }}
-          >
-            <Volume2 size={18} />
+          <VolumeControl {...{volume,hardwareVolume,volumeOpen,setVolumeOpen,setQueueOpen,setVolume,ready,player}}/>
+          <button className="icon-button" onClick={close} aria-label="Close player">
+            <X size={18} />
           </button>
-          <div className={volumeOpen ? "volume-control open" : "volume-control"}>
-            {hardwareVolume ? (
-              <span className="hardware-hint">Use your device’s volume buttons.</span>
-            ) : (
-              <WakeSlider
-                value={volume}
-                ariaLabel="Volume"
-                height={36}
-                restHeight={11}
-                gap={2}
-                bars={24}
-                fillColor="var(--gold)"
-                trackColor="color-mix(in srgb, var(--muted) 35%, transparent)"
-                crestColor="#ffdc77"
-                formatValue={(value: number) => value + "%"}
-                onChange={(value: number) => {
-                  setVolume(value);
-                  if (ready) player.current?.setVolume(value);
-                }}
-              />
-            )}
-          </div>
         </div>
         {queueOpen ? (
           <div className="queue-panel">

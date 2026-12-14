@@ -8,6 +8,7 @@ export function mergeGuestLibrary(local:LibraryData,remote:LibraryData):LibraryD
 export function chooseCloudLibrary(local:{data:LibraryData;cloudOwner:string|null;revision:number},userId:string,remote:LibraryData|null,remoteRevision:number,empty:LibraryData):LibraryData {
  if(local.cloudOwner&&local.cloudOwner!==userId)return remote||{...empty};
  if(!local.cloudOwner)return remote?mergeGuestLibrary(local.data,remote):local.data;
+ if(!remote && local.revision>0)return {...empty};
  if(remoteRevision>local.revision)return remote||{...empty};
  return local.data;
 }

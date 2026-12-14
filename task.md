@@ -4,6 +4,24 @@ Updated: **14 December 2026** (Asia/Kolkata).
 
 This is the main tracker for the original brief and future requests. A checked implementation has passed appropriate code checks; external services have separate live-verification tasks below.
 
+## Production expansion · 14 December 2026
+
+Keep fan identity, navigation, artwork, typography, player, rain and nonce CSP. Use isolated local builds and mocks. No deployment or production data changes.
+
+- [x] Baseline — typecheck, 63 tests, build and 6 Playwright checks passed. Home at 1440 and 390 px saved under `tmp/base*.png`. Uncompressed HTML bytes for home, stories, settings and story/cMy63zEbB_s were 188446, 187722, 126449 and 139469.
+- [ ] Phase 1 — isolate catalog payloads, pagination and cache, harden sync leases, quota, retention, library revisions, privacy and projections.
+- [ ] Phase 2 — split player responsibilities and routes, audit bundles, improve accessibility, mobile and offline states.
+- [ ] Phase 3 — test bilingual Finder, consent-aware recommendations and accessible literary graph against sourced records.
+- [ ] Phase 4 — verify Midnight, timer, authorized audio controls, series progress and consented Wrapped.
+- [ ] Phase 5 — verify moderation, requests, reviews, playlist privacy, alert preferences, roles, audit and dashboard.
+- [ ] Phase 6 — verify SEO, CI, migration and recovery instructions, final security checks, performance and visual comparison.
+
+Record typecheck, tests, build, browser checks and outstanding verification below. Older entries describe previous work only.
+
+Phase 1 checks passed locally with 65 tests, typecheck, build and 6 Playwright checks. Archive and replica-set behavior still need staging. The homepage grew by 7,313 bytes on the small sample. Reduce shelf payloads next. Concurrent dock CSS and controls changed the screenshot baseline.
+
+Phase 2 checks passed in an isolated build with 65 tests and 7 Playwright checks, including ten player widths. The earlier shared build lost a JS chunk during concurrent builds. External edits removed route tabs and changed the dock, so visual parity is unresolved.
+
 ## Current verification
 
 - [x] Strict TypeScript check passes: `npm run typecheck`.
@@ -22,9 +40,7 @@ Integration tests mock YouTube/database boundaries. Browser tests cover public r
 
 - [x] Check the latest 50 public uploads at most once every five minutes while GMT is active. Open pages check for changes every two minutes and on return or reconnect. Keep the scheduled archive sync for playlists and older videos. A browser test confirmed that the same video continues playing through a catalog refresh.
 - [x] Verify a refresh against the live GMT database. The check updated 50 recent records among 1,803 available uploads.
-- [x] Add Live and upcoming for broadcasts and premieres reported in the uploads list. Show scheduled times in Indian Standard Time.
-- [x] Add Community posts and an editor under Admin → Posts. Include source links and sharing. The [YouTube Data API](https://developers.google.com/youtube/v3/docs/) provides no Community posts feed. The official channel remains the source for all posts.
-- [x] Add Share and Listen on YouTube for desktop and phone. Player links to regular videos include the elapsed time. Shorts open in portrait.
+- [x] Add Share and Listen on YouTube for desktop and phone. Player links to regular videos include the elapsed time.
 - [x] Require GMT login for likes, library changes, notes, data export and deletion. Likes save to private GMT Favorites. Listening history also requires consent.
 - [x] Enable the embedded player's [Settings → Quality](https://support.google.com/youtube/answer/91449) control where available. YouTube chooses available resolutions.
 - [x] Keep podcast audio buffered while expanding video. Check rapid switches, pause and resume, and fractional paused positions against a live episode in Chrome.
@@ -34,17 +50,16 @@ Integration tests mock YouTube/database boundaries. Browser tests cover public r
 ## Archive, credits and playback — 14 December 2026
 
 - [x] Trust only the project path in the current user’s Git safe directory list and verify ordinary Git status works.
-- [x] Connect to the dedicated GMT database and complete a full sync of 1,803 available uploads and 70 playlists. The channel counter reported 1,805 uploads. The library includes the 383 videos and 1,420 Shorts returned as public during sync.
-- [x] Parse author, cast, narration and chorus credits in YouTube descriptions. Count each credited upload once per person, including each writer in a collection. Exclude Shorts, trailers, standalone music and behind-the-scenes uploads. Parts and complete editions have separate video IDs and count separately.
+- [x] Connect to the dedicated GMT database and complete a full sync of 1,803 available uploads and 70 playlists. The channel counter reported 1,805 uploads. The original sync identified 383 regular videos.
+- [x] Parse author, cast, narration and chorus credits in YouTube descriptions. Count each credited upload once per person, including each writer in a collection. Exclude trailers, standalone music and behind-the-scenes uploads. Parts and complete editions have separate video IDs and count separately.
 - [x] Compare directory totals against story filters for every author and artist. The archive has 273 uploads with cast credits, including 263 credited to Mir Afsar Ali. Automated extraction may miss inconsistent or absent credits.
-- [x] Keep Shorts in 9:16 across the grid, lists, library, detail view, thumbnail and video player. Verify playback at desktop, tablet and phone widths.
 - [x] Remove the floating mini-player. Use [GMT podcast audio](https://feeds.acast.com/public/shows/6aeff31d36841fe014cea4af) for 30 matching episodes. Maximize to play video at the current elapsed time. Minimize to return to audio. Edits and ad timing can differ between editions. YouTube-only videos play inline.
 - [x] Add a distinct illustrated symbol for each of the 16 genres and animate it on hover and keyboard focus. Honor reduced motion.
 
 ## Rain sound and local profile portraits — 14 December 2026
 
-- [x] Add an optional rain track in the player. The cloud button opens a switch and an independent WakeSlider. Rain starts off, follows story and Short playback, and fades when paused. The browser generates the audio locally.
-- [x] Check the rain controls in desktop and mobile Chrome, including volume, pause, resume and disabling the effect. Verify live playback of a story and a Short.
+- [x] Add an optional rain track in the player. The cloud button opens a switch and an independent WakeSlider. Rain starts off, follows story playback, and fades when paused. The browser generates the audio locally.
+- [x] Check the rain controls in desktop and mobile Chrome, including volume, pause, resume and disabling the effect. Verify live playback of a story.
 - [x] Resolve short credits to full names using GMT episode credits, including [Inak](https://www.youtube.com/watch?v=m9s3-4fbOpQ), [Debi](https://www.youtube.com/watch?v=89s6_9mOLEI) and [Prabalpanjar](https://www.youtube.com/watch?v=aVqssvdo0JY). Merge Mir and Mir Afsar Ali in the directory, story filters and followed profiles. Redirect the old profile link.
 - [x] Store 40 individual portrait files under `public/images/people/` for 25 authors and 15 voice artists. Record source pages and display positions in `src/data/portraits.json`. Mir uses the existing GMT portrait. Taradas uses an archival childhood photo with his father.
 - [x] Display portraits on the homepage, directory cards, profile headers and story credits. Check local file coverage and display in Chrome.
@@ -52,14 +67,10 @@ Integration tests mock YouTube/database boundaries. Browser tests cover public r
 - [ ] Find confirmed portraits for Rituparna Mondal, Shovan Kamila, Rounak Chakraborty, Aikayan Chatterjee, Dibyendu Dutta, Maitrayee Dey, Dipankar Chakraborty, Argha Malya Maity, Kausik Ganguly and Sagnik Basu.
 - [ ] Review image permissions and attribution before public release. Source links are recorded for the downloaded images.
 
-## Videos and Shorts — 14 December 2026
+## Video catalog
 
-- [x] Add Videos and Shorts tabs to Home, Explore, search, and rankings. Give Shorts a portrait grid at `/shorts` with Latest, Popular and Oldest sorting.
-- [x] Use YouTube’s upload links to identify recent Shorts. Keep regular videos from the “GMT Shorts” story series under Videos.
-- [x] Separate browsing queues by upload type and preserve active playback while navigating. Keep autoplay in the selected order.
-- [x] Verify the live channel feed in Chrome. It contained 4 regular videos and 11 Shorts during testing. A Short played within GMT with an 11-item queue. Its expanded portrait player fit both desktop and mobile screens.
-- [x] Test archive classification with a mocked YouTube Shorts playlist. Unclassified uploads default to Videos.
-- [x] Verify the generated Shorts playlist against the full channel.
+- [x] Keep only regular videos across discovery, playlists, playback and release alerts. Remove the other channel sections and their admin controls.
+- [x] Preserve active playback while navigating and keep autoplay in the selected order.
 
 ## GMT interface update — 14 December 2026
 
@@ -121,7 +132,7 @@ Integration tests mock YouTube/database boundaries. Browser tests cover public r
 - [x] Recommendations from explicitly selected interests.
 - [x] Official creator links and independent fan-project attribution.
 - [x] Separate most-viewed/most-liked home shelves, displayed only when real metrics are available.
-- [x] Distinct GMT Originals, special-episode, and GMT Shorts shelves based on explicit source-title labels.
+- [x] Distinct GMT Originals and special-episode shelves based on explicit source-title labels.
 - [ ] Complete accessibility audit beyond current keyboard/responsive checks.
 
 ## Phase 3 — Discovery and reference pages

@@ -12,9 +12,6 @@ const cover = artwork("/images/midnight-mansion.png");
 
 export const publicPages = {
   "": ["Bengali Audio Stories · গপ্পো মীরের ঠেক", "কিছু ভয়, কিছু রহস্য, কিছু হাসি, কিছু প্রেম — গপ্পো মীরের ঠেক। Discover Mir Afsar Ali’s Bengali storytelling in an independent fan library."],
-  posts: ["Community posts","Find community updates and polls from the channel."],
-  live: ["Live and upcoming","Watch current broadcasts and see upcoming premieres."],
-  shorts: ["YouTube Shorts","Browse short vertical videos from Mir Afsar Ali’s YouTube channel."],
   stories: ["All Bengali Audio Stories", "Browse Mir Afsar Ali’s story archive by title, author, genre and listening time."],
   explore: ["Explore Bengali Stories", "Find your next Bengali listen by character, series, voice artist or genre."],
   latest: ["Latest Bengali Story Releases", "Discover recent uploads from Mir Afsar Ali’s storytelling channel."],

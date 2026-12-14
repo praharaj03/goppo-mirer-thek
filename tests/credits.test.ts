@@ -25,7 +25,6 @@ Music Label: Studio`,
   const catalog = [
     story,
     story,
-    { ...story, id: "other", isShort: true },
     { ...story, id: "trailer", format: "trailer" as const },
   ];
   expect(profileCounts(catalog, "artists").get("Mir Afsar Ali")).toBe(1);

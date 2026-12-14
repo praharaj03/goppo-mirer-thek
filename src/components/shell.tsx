@@ -1,5 +1,5 @@
 "use client";
-import { newReleases } from "@/lib/releases";
+import type { Release } from "@/lib/releases";
 import { BrowserAlerts, useReleaseAlerts } from "./release-alerts";
 import { artwork } from "@/lib/images";
 import Link, { NavigationLoader } from "@/components/ui/navigation-link";
@@ -8,7 +8,6 @@ import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } f
 import {
   UserRound,
   House,
-  Clapperboard,
   Grid2X2,
   ChevronLeft,
   ChevronDown,
@@ -37,20 +36,17 @@ import {
   ChevronRight,
   CalendarDays,
   Bookmark,
-  MessageSquareText,
-  Radio,
 } from "lucide-react";
 import Image from "next/image";
 import { AccountMenu } from "./account";
 import { useLibrary } from "@/lib/store";
 import { useCatalog } from "./providers";
-import { filterStories } from "@/lib/discovery";
+import { useSuggestions } from "./browse";
 import { Modal } from "./ui/dialog";
 import { Player } from "./player";
 const discover = [
   { href: "/", label: "Home", icon: House },
   { href: "/explore", label: "Explore", icon: Compass },
-  { href: "/shorts", label: "Shorts", icon: Clapperboard },
   { href: "/genres", label: "Genres", icon: Grid2X2 },
   { href: "/playlists", label: "Playlists", icon: ListMusic },
   { href: "/library", label: "Your Library", icon: Library },
@@ -62,8 +58,6 @@ const personal = [
   { href: "/library/playlists", label: "My playlists", icon: ListMusic },
 ];
 const browse = [
-  { href: "/live", label: "Live and upcoming", icon: Radio },
-  { href: "/posts", label: "Community posts", icon: MessageSquareText },
   { href: "/stories", label: "All stories", icon: BookOpen },
   { href: "/authors", label: "Authors", icon: Users },
   { href: "/characters", label: "Characters", icon: ScanFace },
@@ -97,14 +91,38 @@ export function Shell({ children, authEnabled }: { children: ReactNode; authEnab
     setTheme(document.documentElement.dataset.theme || "dark");
   }, []);
   useEffect(() => setMenu(false), [path]);
+  useEffect(()=>{
+    if(!menu)return;
+    const previous=document.activeElement;
+    const sidebar=document.querySelector<HTMLElement>(".sidebar");
+    sidebar?.querySelector<HTMLElement>("a")?.focus();
+    const escape=(e:KeyboardEvent)=>{
+      if(e.key==="Escape")setMenu(false);
+      if(e.key==="Tab"&&sidebar){
+        const links=[...sidebar.querySelectorAll<HTMLElement>("a,summary")].filter(el=>el.getClientRects().length);
+        if(document.activeElement===links[e.shiftKey?0:links.length-1]){
+          e.preventDefault();links[e.shiftKey?links.length-1:0]?.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown",escape);
+    return ()=>{window.removeEventListener("keydown",escape);if(previous instanceof HTMLElement)previous.focus({preventScroll:true})};
+  },[menu]);
   const toggleTheme = () => {
     const value = theme === "dark" ? "light" : "dark";
     setTheme(value);
     document.documentElement.dataset.theme = value;
     localStorage.setItem("gmt-theme", value);
   };
-  const notifications = useMemo(() => library.notifications ? newReleases(catalog, library.lastSeen) : [],
-    [catalog, library.notifications, library.lastSeen]);
+  const [events,setEvents]=useState<Release[]>([]);
+  useEffect(()=>{
+    if(!library.notifications||!library.lastSeen)return;
+    const controller=new AbortController();
+    fetch("/api/releases?since="+encodeURIComponent(library.lastSeen),{signal:controller.signal})
+      .then(r=>r.json()).then(r=>setEvents(r.events||[])).catch(()=>{});
+    return ()=>controller.abort();
+  },[library.notifications,library.lastSeen,catalog.releaseVersion]);
+  const notifications=library.notifications?events.filter(e=>e.time>Date.parse(library.lastSeen||"")):[];
   useReleaseAlerts(notifications);
   const nav = (items: typeof discover) =>
     items.map((item) => {
@@ -134,7 +152,7 @@ export function Shell({ children, authEnabled }: { children: ReactNode; authEnab
       {menu && (
         <button className="mobile-shade" onClick={() => setMenu(false)} aria-label="Close navigation" />
       )}
-      <aside className={`sidebar ${menu ? "is-open" : ""}`}>
+      <aside id="navigation-sidebar" className={`sidebar ${menu ? "is-open" : ""}`}>
         <Brand />
         <div
           className="sidebar-scroll"
@@ -175,7 +193,7 @@ export function Shell({ children, authEnabled }: { children: ReactNode; authEnab
             <button
               className="icon-button mobile-menu"
               onClick={() => setMenu(!menu)}
-              aria-label="Open navigation"
+              aria-expanded={menu} aria-controls="navigation-sidebar" aria-label="Open navigation"
             >
               <Menu size={23} />
             </button>
@@ -212,7 +230,7 @@ export function Shell({ children, authEnabled }: { children: ReactNode; authEnab
           </div>
         </header>
         <Player />
-        <main id="main-content" className="page-content">
+        <main tabIndex={-1} id="main-content" className="page-content">
           {children}
           <Footer />
         </main>
@@ -234,7 +252,7 @@ export function Shell({ children, authEnabled }: { children: ReactNode; authEnab
           if (!open && library.notifications) patch({ lastSeen: new Date().toISOString() });
         }}
         title="GMT updates"
-        description="Uploads, Shorts, live streams, premieres and community news."
+        description="New videos and announcements."
       >
         <div className="notification-settings">
           <label className="switch-row">
@@ -291,8 +309,7 @@ function GlobalSearch() {
   const [q, setQ] = useState(""),
     [open, setOpen] = useState(false),
     [recent, setRecent] = useState<string[]>([]);
-  const router = useRouter(),
-    { stories } = useCatalog();
+  const router = useRouter(), suggestions=useSuggestions(q);
   useEffect(() => {
     try {
       setRecent(JSON.parse(localStorage.getItem("gmt-searches") || "[]"));
@@ -310,17 +327,15 @@ function GlobalSearch() {
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
   }, []);
-  const results = q.trim() ? filterStories(stories, { q }).slice(0, 5) : [];
+  const results = suggestions?.stories||[];
   const search = (value: string) => {
     if (!value.trim()) return;
     const next = [value, ...recent.filter((r) => r !== value)].slice(0, 5);
     localStorage.setItem("gmt-searches", JSON.stringify(next));
     setRecent(next);
     setOpen(false);
-    const matches = filterStories(stories, { q: value });
-    const onlyShorts = matches.length > 0 && matches.every((s) => s.isShort);
     startSearch(() =>
-      router.push(`/search?q=${encodeURIComponent(value)}${onlyShorts ? "&upload=shorts" : ""}`),
+      router.push(`/search?q=${encodeURIComponent(value)}`),
     );
   };
   return (
@@ -360,7 +375,7 @@ function GlobalSearch() {
                   <BookOpen size={17} />
                   <span>
                     {s.title}
-                    <small>{s.isShort ? "YouTube Short" : s.author}</small>
+                    <small>{s.author}</small>
                   </span>
                 </Link>
               ))}

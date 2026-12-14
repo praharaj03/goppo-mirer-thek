@@ -2,6 +2,8 @@ import { youtubeThumbnail } from "./images";
 import type { PublicProfile, Story, StoryFormat } from "./types";
 import { slugify } from "./utils";
 export const CHANNEL_ID = "UCkvRE7QapbwT97rFj40u1Dw";
+// YouTube's Videos tab, including completed premieres.
+export const VIDEO_PLAYLIST_ID = "UULF" + CHANNEL_ID.slice(2);
 export const CHANNEL_URL = "https://www.youtube.com/@realmir";
 export const genres = [
   { slug: "horror", name: "Horror", bn: "ভৌতিক", description: "For the stories that stay with you after the lights go out.", color: "#9B1C1C", icon: "ghost" },
@@ -28,7 +30,7 @@ export const literaryMetadata: Record<string, Partial<Story>> = {
 export function inferFormat(title: string): StoryFormat {
   if (/trailer|teaser|promo/i.test(title)) return "trailer";
   if (/compilation|full episode|award winning stories/i.test(title)) return "compilation";
-  if (/GMT\s*shorts/i.test(title)) return "short";
+  if (/GMT\s*shorts/i.test(title)) return "story";
   if (/Goppo\s*Mir|গপ্পো.*মীর/i.test(title)) return "story";
   return "other";
 }

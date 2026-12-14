@@ -22,21 +22,13 @@ import { StoryCard } from "./story-card";
 import { authorBn, catalogGenres } from "@/lib/editorial";
 import { duration, slugify } from "@/lib/utils";
 import { PersonPortrait } from "./portrait";
-import { UploadTabs } from "./upload-tabs";
-import { filterStories, rankedUploads, uploadsOfType } from "@/lib/discovery";
+import { rankedUploads } from "@/lib/discovery";
 import type { Story } from "@/lib/types";
 import { EmptyState } from "./shared";
 
-const editorialPicks = [
-  "uxHB-fEZqFg",
-  "fxDFk6qKsHs",
-  "cMy63zEbB_s",
-  "zCbrDypevJI",
-  "mad5Uf4dels",
-  "uPygFIzXCAc",
-  "DVH9CUuioTY",
-  "C0JLHgiUXVs",
-];
+import {editorialPicks} from "@/lib/shelves";
+import {useEffect,useState} from "react";
+import {browse} from "./browse";
 
 function FeaturedStory({ story, queue }: { story: Story; queue: string[] }) {
   const { site } = useCatalog();
@@ -106,8 +98,7 @@ function FeaturedStory({ story, queue }: { story: Story; queue: string[] }) {
 }
 
 export function Home() {
-  const { stories: catalog, source, homepage, resources } = useCatalog(),
-    stories = uploadsOfType(catalog, "videos"),
+  const { stories, source, homepage, resources } = useCatalog(),
     data = useLibrary((s) => s.data);
   const hero =
     stories.find((s) => s.id === homepage?.featuredVideoId) ||
@@ -116,31 +107,38 @@ export function Home() {
     stories.find((s) => s.id === "cMy63zEbB_s") ||
     stories[0];
   const latest = rankedUploads(stories, "latest").slice(0, 8);
-  const continueStories = data.history
+  const [personal,setPersonal]=useState<Story[]>([]);
+  const [matches,setMatches]=useState<{story:Story;reasons:string[]}[]>([]);
+  const enabled=data.personalized!==false;
+  const context=JSON.stringify({kind:"shelf",interests:enabled?data.interests:[],ids:data.consent?data.history.slice(0,60).map(h=>h.id):[],
+    completed:enabled?data.completed:[],authors:enabled?data.savedAuthors:[],artists:enabled?data.savedArtists:[],series:enabled?data.followedSeries||[]:[],
+    minutes:enabled?data.preferredMinutes||0:0,saved:enabled?[...new Set([...data.favorites,...data.playlists.flatMap(p=>p.storyIds)])].slice(0,500):[]});
+  useEffect(()=>{
+    const body=JSON.parse(context);
+    setMatches([]);setPersonal([]);
+    if(!body.minutes&&![body.ids,body.interests,body.authors,body.artists,body.series,body.saved].some(v=>v.length))return;
+    const controller=new AbortController();
+    browse<{history:Story[];picks:typeof matches}>(body,controller.signal).then(r=>{
+      if(!controller.signal.aborted){setPersonal(r.history);setMatches(r.picks)}
+    }).catch(()=>{});
+    return ()=>controller.abort();
+  },[context]);
+  const continueStories = (data.consent?data.history:[])
     .filter((h) => !h.completed && h.position > 0)
-    .map((h) => stories.find((s) => s.id === h.id))
+    .map((h) => personal.find((s) => s.id === h.id))
     .filter((s): s is Story => Boolean(s));
   const picks = editorialPicks
     .map((id) => stories.find((s) => s.id === id))
     .filter((s): s is Story => Boolean(s));
-  const recommendations = data.interests.length
-    ? stories
-        .filter((s) => s.genres.some((g) => data.interests.includes(g)) && !data.completed.includes(s.id))
-        .slice(0, 4)
-    : [];
+  const recommendations=enabled?matches.map(m=>m.story):[];
   const mostViewed = rankedUploads(stories, "views").slice(0, 8);
   const mostLiked = rankedUploads(stories, "likes").slice(0, 4);
-  const shorts = filterStories(
-    stories.filter((s) => s.format === "short"),
-    {},
-  ).slice(0, 4);
   const originals = stories.filter((s) => /GMT\s*Originals/i.test(s.officialTitle)).slice(0, 4);
   const specials = stories.filter((s) => /\bspecial\b/i.test(s.officialTitle)).slice(0, 4);
   const genres = catalogGenres(resources);
   if (!stories.length)
     return (
       <>
-        <UploadTabs active="videos" />
         <EmptyState
           icon={BookOpen}
           title="The next chapter is on its way"
@@ -160,7 +158,6 @@ export function Home() {
     );
   return (
     <>
-      <UploadTabs active="videos" />
       {resources?.announcements?.slice(0, 2).map((a) => (
         <div className="info-note" id={a.slug} key={a.slug}>
           <Info size={16} />
@@ -260,10 +257,7 @@ export function Home() {
         </div>
       </section>
       {recommendations.length ? (
-        <StoryShelf title="Made for you" href="/explore" stories={recommendations} />
-      ) : null}
-      {shorts.length ? (
-        <StoryShelf title="GMT Shorts series" href="/explore?format=short" stories={shorts} />
+        <StoryShelf title="Made for you" subtitle={matches[0]?.reasons.slice(0,2).join(" · ")} href="/explore" stories={recommendations} />
       ) : null}
       {mostLiked.length ? (
         <StoryShelf title="Most liked" href="/explore?sort=likes" stories={mostLiked} />

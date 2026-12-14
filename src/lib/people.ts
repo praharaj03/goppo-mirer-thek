@@ -89,7 +89,7 @@ export function profileCounts(stories: Story[], kind: "authors" | "artists" | "c
   const counts = new Map<string, number>();
   const seen = new Set<string>();
   for (const story of stories) {
-    if (story.isShort || story.format === "trailer" || seen.has(story.id)) continue;
+    if (story.format === "trailer" || seen.has(story.id)) continue;
     seen.add(story.id);
     const names =
       kind === "artists"

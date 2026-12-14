@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CloudRain } from "lucide-react";
 import { createRain } from "@/lib/rain";
-import { useNotice } from "@/lib/store";
+import { toast } from "sonner";
 import WakeSlider from "./ui/WakeSlider";
 
 export function RainControl({ playing, onOpen }: { playing: boolean; onOpen: () => void }) {
@@ -17,7 +17,7 @@ export function RainControl({ playing, onOpen }: { playing: boolean; onOpen: () 
   function unavailable() {
     stop();
     setEnabled(false);
-    useNotice.getState().show("Rain sound is unavailable in this browser.");
+    toast.error("Rain sound is unavailable in this browser.");
   }
   function toggle() {
     if (enabled) {

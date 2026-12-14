@@ -6,7 +6,7 @@ for (const [device, width] of [["desktop", 1440], ["mobile", 390]] as const) {
     let release!: () => void;
     const gate = new Promise<void>(resolve => { release = resolve; });
     await page.route("**/stories?*", route => gate.then(() => route.continue()));
-    await page.goto("/");
+    await page.goto("/",{waitUntil:"domcontentloaded"});
     const heading = page.locator("main h1").first();
     const title = await heading.innerText();
     if (device === "desktop") {

@@ -1,5 +1,6 @@
 "use client";
 import { fullNames } from "./people";
+import { toast } from "sonner";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { LibraryData, PersonalPlaylist, Progress } from "./types";
@@ -39,7 +40,7 @@ export function requireLibrary() {
   const access = useMember.getState();
   if (access.signedIn) return true;
   if (access.configured) useMember.setState({ prompt: true });
-  else useNotice.getState().show("Sign-in is unavailable right now.");
+  else toast.error("Sign-in is unavailable right now.");
   return false;
 }
 interface LibraryStore {
@@ -59,6 +60,7 @@ interface LibraryStore {
       | "interests"
       | "savedAuthors"
       | "savedArtists"
+      | "followedSeries"
       | "favoritePlaylists",
     id: string,
   ) => void;
@@ -85,7 +87,7 @@ export const useLibrary = create<LibraryStore>()(
       patch: (partial) => {
         if (
           Object.keys(partial).some(
-            (key) => !["consent", "notifications", "lastSeen", "goal", "interests"].includes(key),
+            (key) => !["consent", "notifications", "lastSeen", "personalized", "preferredMinutes", "goal", "interests"].includes(key),
           ) &&
           !requireLibrary()
         )
@@ -97,7 +99,7 @@ export const useLibrary = create<LibraryStore>()(
         set((s) => ({
           data: {
             ...s.data,
-            [key]: s.data[key].includes(id) ? s.data[key].filter((x) => x !== id) : [...s.data[key], id],
+            [key]: (s.data[key]||[]).includes(id) ? (s.data[key]||[]).filter((x) => x !== id) : [...(s.data[key]||[]), id],
           },
         }));
       },
@@ -147,6 +149,7 @@ export const useLibrary = create<LibraryStore>()(
 );
 interface PlayerStore {
   current: string | null;
+  dismissed: boolean;
   queue: string[];
   requestId: number;
   startAt: number | null;
@@ -156,19 +159,18 @@ interface PlayerStore {
 }
 export const usePlayer = create<PlayerStore>((set) => ({
   current: null,
+  dismissed: false,
   queue: [],
   requestId: 0,
   startAt: null,
   play: (id, queue, startAt) =>
     set((s) => ({
       current: id,
+      dismissed: false,
       queue: queue || [...new Set([id, ...s.queue])],
       requestId: s.requestId + 1,
       startAt: startAt ?? null,
     })),
   setQueue: (queue) => set({ queue }),
-  close: () => set({ current: null }),
+  close: () => set({ current: null, dismissed: true }),
 }));
-export const useNotice = create<{ message: string; show: (message: string) => void; dismiss: () => void }>(
-  (set) => ({ message: "", show: (message) => set({ message }), dismiss: () => set({ message: "" }) }),
-);
