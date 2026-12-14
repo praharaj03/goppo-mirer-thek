@@ -8,7 +8,7 @@ import { isUpload } from "@/lib/images";
 export async function POST(request: Request) {
   try {
     checkOrigin(request);
-    const admin = await requireAdmin();
+    const admin = await requireAdmin("edit");
     await rateLimit("artwork:" + admin, 12);
     const type = request.headers.get("content-type");
     if (!type || !["image/jpeg", "image/png", "image/webp"].includes(type))

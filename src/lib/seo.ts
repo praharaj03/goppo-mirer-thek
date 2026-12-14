@@ -11,6 +11,8 @@ const brand = "Goppo Mir-er Thek";
 const cover = artwork("/images/midnight-mansion.png");
 
 export const publicPages = {
+  midnight:["নিশুতি রাতের গল্প · Midnight","Explore Bengali horror and mystery stories with rain ambience and a sleep timer."],
+  universe:["Literary Universe · সাহিত্যের জগৎ","Explore the connections between Bengali stories, authors, characters, series and voices."],
   "": ["Bengali Audio Stories · গপ্পো মীরের ঠেক", "কিছু ভয়, কিছু রহস্য, কিছু হাসি, কিছু প্রেম — গপ্পো মীরের ঠেক। Discover Mir Afsar Ali’s Bengali storytelling in an independent fan library."],
   stories: ["All Bengali Audio Stories", "Browse Mir Afsar Ali’s story archive by title, author, genre and listening time."],
   explore: ["Explore Bengali Stories", "Find your next Bengali listen by character, series, voice artist or genre."],

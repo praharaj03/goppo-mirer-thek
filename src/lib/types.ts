@@ -10,6 +10,7 @@ export interface Story {
   artists: string[];
   character?: string;
   series?: string;
+  work?:string;seriesOrder?:number;
   episode?: number;
   genres: string[];
   format: StoryFormat;
@@ -36,7 +37,9 @@ export interface Catalog { search?:{queue:string[];total:number;options:ReturnTy
 export interface Progress { id: string; position: number; duration: number; updatedAt: string; completed: boolean }
 export interface PersonalPlaylist { id: string; name: string; description: string; storyIds: string[]; visibility: "private" | "public"; updatedAt: string }
 export interface Bookmark { id: string; storyId: string; position: number; label: string }
+export interface ListeningSession {session:string;id:string;seconds:number;date:string;started:boolean;finished:boolean}
 export interface LibraryData {
+  wrapped?:boolean;sessions?:ListeningSession[];
   personalized?:boolean; preferredMinutes?:number; followedSeries?:string[];
   favorites: string[]; watchLater: string[]; completed: string[];
   history: Progress[]; playlists: PersonalPlaylist[]; notes: Record<string, string>;

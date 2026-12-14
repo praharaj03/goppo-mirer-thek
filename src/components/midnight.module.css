@@ -1,0 +1,5 @@
+.night{background-size:cover;background-position:center;color:#fff;--text:#fff;--muted:#ddd;--gold:#d4af37;--surface:#181818;--surface2:#282828;--border:#ffffff42;border-radius:18px;padding:clamp(20px,5vw,68px);margin:20px 0 32px;color-scheme:dark}
+.night h1{font-family:var(--bengali);line-height:1.4}
+.night p{margin:20px 0}
+.night :global(.form-actions){display:flex;flex-wrap:wrap;gap:12px}
+.night select{color:#fff;background:#181818}

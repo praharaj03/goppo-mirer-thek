@@ -5,6 +5,7 @@ import { useAuth } from "@clerk/nextjs";
 import { MotionConfig } from "motion/react";
 import { toast, Toaster } from "sonner";
 import type { Catalog } from "@/lib/types";
+import {Modal} from "./ui/dialog";
 import { SignInDialog } from "./auth-form";
 import { useMember, emptyLibrary, useLibrary } from "@/lib/store";
 import {registerPage} from "./player/queue";
@@ -67,7 +68,7 @@ export function Providers({
   return (
     <CatalogContext.Provider value={catalog}>
       <MotionConfig reducedMotion="user">
-        {authEnabled ? <LibrarySync /> : null}
+        {authEnabled ? <LibrarySync /> : <SignInUnavailable/>}
         {children}
         <Toaster
           position="bottom-right"
@@ -80,6 +81,10 @@ export function Providers({
       </MotionConfig>
     </CatalogContext.Provider>
   );
+}
+function SignInUnavailable(){
+  const prompt=useMember(s=>s.prompt);
+  return <Modal open={prompt} onOpenChange={open=>useMember.setState({prompt:open})} title="GMT account" description="Sign-in is unavailable right now. You can keep browsing and playing stories as a guest."><button className="button button-outline" onClick={()=>useMember.setState({prompt:false})}>Keep browsing</button></Modal>
 }
 function LibrarySync() {
   const { userId, isLoaded } = useAuth();

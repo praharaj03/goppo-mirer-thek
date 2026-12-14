@@ -9,15 +9,16 @@ export async function requireUser() {
   if (!userId) throw new HttpError(401, "Please sign in to sync your library.");
   return userId;
 }
-export async function requireAdmin() {
-  const userId = await requireUser();
-  const allowed = (process.env.ADMIN_USER_IDS || "").split(",").map(s => s.trim()).filter(Boolean);
-  if (!allowed.includes(userId)) {
-    const clerk=await clerkClient();
-    const user=await clerk.users.getUser(userId);
-    if(user.publicMetadata.role!=="admin")throw new HttpError(403, "This page is restricted to administrators.");
-  }
-  return userId;
+import {allows,type Permission} from "./roles";
+export async function staff(permission:Permission="overview"){
+ const userId=await requireUser();
+ const owners=(process.env.ADMIN_USER_IDS||"").split(",").map(id=>id.trim());
+ const role=owners.includes(userId)?"super_admin":(await (await clerkClient()).users.getUser(userId)).publicMetadata.role;
+ if(!allows(role,permission))throw new HttpError(403,"This operation is restricted to authorized staff.");
+ return {userId,role};
+}
+export async function requireAdmin(permission:Permission="manage"){
+ return (await staff(permission)).userId;
 }
 export function checkOrigin(request: Request) {
   const origin = request.headers.get("origin");

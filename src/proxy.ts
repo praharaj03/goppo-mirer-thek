@@ -37,4 +37,4 @@ export default function proxy(request: NextRequest, event: NextFetchEvent) {
   if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || !process.env.CLERK_SECRET_KEY) return secureResponse(request);
   return clerkMiddleware((_auth, req) => secureResponse(req))(request, event);
 }
-export const config = { matcher: ["/((?!_next/static|_next/image|fonts/|sw\\.js$|offline\\.html$|manifest\\.webmanifest$).*)"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|fonts/|sw\\.js$|offline\\.html$|offline-lake\\.webp$|manifest\\.webmanifest$).*)"] };

@@ -1,7 +1,5 @@
-import type {RefObject} from "react";
 import {SkipBack,SkipForward,RotateCcw,RotateCw,Pause,Play,Volume2} from "lucide-react";
 import {duration} from "@/lib/utils";
-import type {MediaPlayer} from "./youtube";
 import WakeSlider from "../ui/WakeSlider";
 
 export function Transport({play,queue,index,elapsed,length,seek,current,ready,error,playing,startOrPause}:{
@@ -72,9 +70,9 @@ export function Transport({play,queue,index,elapsed,length,seek,current,ready,er
         </div>
 
 )}
-export function VolumeControl({volume,hardwareVolume,volumeOpen,setVolumeOpen,setQueueOpen,setVolume,ready,player}:{
+export function VolumeControl({volume,hardwareVolume,volumeOpen,setVolumeOpen,setQueueOpen,setVolume}:{
  volume:number;hardwareVolume:boolean;volumeOpen:boolean;setVolumeOpen:(v:boolean)=>void;setQueueOpen:(v:boolean)=>void;
- setVolume:(v:number)=>void;ready:boolean;player:RefObject<MediaPlayer|null>;
+ setVolume:(v:number)=>void;
 }){return <>
           <Volume2 size={19} className="volume-icon" />
           <button
@@ -103,10 +101,7 @@ export function VolumeControl({volume,hardwareVolume,volumeOpen,setVolumeOpen,se
                 trackColor="color-mix(in srgb, var(--muted) 35%, transparent)"
                 crestColor="#ffdc77"
                 formatValue={(value: number) => value + "%"}
-                onChange={(value: number) => {
-                  setVolume(value);
-                  if (ready) player.current?.setVolume(value);
-                }}
+                onChange={setVolume}
               />
             )}
           </div>

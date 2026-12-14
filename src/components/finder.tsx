@@ -23,6 +23,6 @@ export function Finder({query,filters}:{query:string;filters:StoryFilters}){
  {results&&<div className="panel"><p>{results.length?"Matches from this catalog":"No matching stories. Try fewer filters or a different time limit."}</p>
  {results.map(r=><Link className="switch-row" key={r.id} href={"/story/"+r.slug}><span>{r.title}<small>{r.why}</small></span></Link>)}
  <button className="button button-ghost button-sm" disabled={busy} onClick={()=>search(true)}>Send query to configured AI for semantic matches</button>
- <button className="button button-ghost button-sm" onClick={()=>setResults(undefined)}>Close</button></div>}
+ <button className="button button-ghost button-sm" onClick={()=>{setResults(undefined);setMessage("")}}>Close</button></div>}
  <span role="status">{busy?"Finding stories…":message}</span></div>
 }

@@ -44,6 +44,7 @@ import { useCatalog } from "./providers";
 import { useSuggestions } from "./browse";
 import { Modal } from "./ui/dialog";
 import { Player } from "./player";
+import { NetworkStrength } from "./network-strength";
 const discover = [
   { href: "/", label: "Home", icon: House },
   { href: "/explore", label: "Explore", icon: Compass },
@@ -64,6 +65,9 @@ const browse = [
   { href: "/artists", label: "Voice artists", icon: Mic2 },
 ];
 const collections = [
+  {href:"/midnight",label:"Midnight",icon:Moon},
+  {href:"/wrapped",label:"GMT Wrapped",icon:Headphones},
+  {href:"/universe",label:"Literary Universe",icon:Compass},
   { href: "/latest", label: "Most recent", icon: Sparkles },
   { href: "/trending", label: "Most popular", icon: Flame },
   { href: "/calendar", label: "Release calendar", icon: CalendarDays },
@@ -89,6 +93,8 @@ export function Shell({ children, authEnabled }: { children: ReactNode; authEnab
     catalog = useCatalog();
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme || "dark");
+    const hour=new Date().getHours();
+    try{if(location.pathname==="/"&&(hour>=22||hour<5)&&localStorage.getItem("gmt-night")==="yes")router.replace("/midnight")}catch{}
   }, []);
   useEffect(() => setMenu(false), [path]);
   useEffect(()=>{
@@ -210,6 +216,7 @@ export function Shell({ children, authEnabled }: { children: ReactNode; authEnab
           </div>
           <GlobalSearch />
           <div className="header-actions">
+            <NetworkStrength />
             <button
               className="icon-button"
               aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
@@ -298,7 +305,7 @@ function GuestProfile() {
 function GlobalSearch() {
   const [compact, setCompact] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 760px)");
+    const mq = window.matchMedia("(max-width: 1050px)");
     const sync = () => setCompact(mq.matches);
     sync();
     mq.addEventListener("change", sync);

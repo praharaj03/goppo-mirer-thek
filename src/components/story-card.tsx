@@ -2,12 +2,34 @@
 import { requireLibrary } from "@/lib/store";
 import { shareStory } from "./share";
 import Image from "next/image";
+import { useState } from "react";
 import Link from "@/components/ui/navigation-link";
 import { Heart, Play, Plus, Check, Eye, ThumbsUp, Share2 } from "lucide-react";
 import type { Story } from "@/lib/types";
 import { toast } from "sonner";
 import { useLibrary, usePlayer } from "@/lib/store";
 import { duration, number } from "@/lib/utils";
+
+export function StorySkeletons({ layout, count = 8 }: { layout: "grid" | "list" | "shelf"; count?: number }) {
+  const list = layout === "list";
+  return (
+    <div
+      className={list ? "story-list" : layout === "shelf" ? "story-shelf-grid" : "story-grid"}
+      role="status"
+      aria-label="Loading stories"
+    >
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className={list ? "story-card story-card-list" : "story-card"} aria-hidden="true">
+          <div className="story-cover skeleton" />
+          <div className="story-card-info">
+            <div className="skeleton title-placeholder" />
+            <div className="skeleton author-placeholder" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function StoryCard({
   story,
@@ -28,17 +50,24 @@ export function StoryCard({
   const resume = history && !history.completed && history.duration > 0 && history.position > 0;
   const href = `/story/${story.slug}`;
   const metrics = story.views != null || story.likes != null;
+  const [artwork, setArtwork] = useState<{ src: string; failed: boolean }>();
+  const pending = artwork?.src !== story.thumbnail;
   return (
     <article className={list ? "story-card story-card-list" : "story-card"}>
       <div className="story-cover">
-        <Link href={href} aria-label={`Details for ${story.title}`}>
+        <Link href={href} className={pending ? "skeleton" : undefined} aria-label={`Details for ${story.title}`}>
           <Image
+            key={story.thumbnail}
             src={story.thumbnail}
             alt={`Official YouTube artwork for ${story.title}`}
             fill
             className="story-image" sizes={list?"140px":"(max-width: 760px) 48vw, 240px"}
             unoptimized
+            onLoad={() => setArtwork({ src: story.thumbnail, failed: false })}
+            onError={() => setArtwork({ src: story.thumbnail, failed: true })}
+            style={{ opacity: pending || artwork?.failed ? 0 : 1 }}
           />
+          {!pending && artwork?.failed && <span className="cover-fallback">{story.titleBn || story.title}</span>}
         </Link>
         <button className="card-share" aria-label={"Share " + story.title} onClick={() => shareStory(story)}>
           <Share2 size={16} />

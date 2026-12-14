@@ -22,6 +22,10 @@ Phase 1 checks passed locally with 65 tests, typecheck, build and 6 Playwright c
 
 Phase 2 checks passed in an isolated build with 65 tests and 7 Playwright checks, including ten player widths. The earlier shared build lost a JS chunk during concurrent builds. External edits removed route tabs and changed the dock, so visual parity is unresolved.
 
+Phase 3 · 15 December — typecheck, 72 tests, production build and 4 browser checks passed. External embeddings were not configured. Latest-story hero, network indicator and collapsed player from other workspace work changed the previous visual baseline.
+
+Phase 4 · 15 December — typecheck, 76 tests, build and 5 browser checks passed. Real device audio, background timers and signed-in session sync remain unverified.
+
 ## Current verification
 
 - [x] Strict TypeScript check passes: `npm run typecheck`.

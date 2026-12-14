@@ -1,6 +1,6 @@
 "use client";
 import { fullNames } from "./people";
-import { toast } from "sonner";
+
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { LibraryData, PersonalPlaylist, Progress } from "./types";
@@ -39,8 +39,7 @@ export const useMember = create<{ signedIn: boolean; prompt: boolean; configured
 export function requireLibrary() {
   const access = useMember.getState();
   if (access.signedIn) return true;
-  if (access.configured) useMember.setState({ prompt: true });
-  else toast.error("Sign-in is unavailable right now.");
+  useMember.setState({prompt:true});
   return false;
 }
 interface LibraryStore {
@@ -149,7 +148,6 @@ export const useLibrary = create<LibraryStore>()(
 );
 interface PlayerStore {
   current: string | null;
-  dismissed: boolean;
   queue: string[];
   requestId: number;
   startAt: number | null;
@@ -159,18 +157,16 @@ interface PlayerStore {
 }
 export const usePlayer = create<PlayerStore>((set) => ({
   current: null,
-  dismissed: false,
   queue: [],
   requestId: 0,
   startAt: null,
   play: (id, queue, startAt) =>
     set((s) => ({
       current: id,
-      dismissed: false,
       queue: queue || [...new Set([id, ...s.queue])],
       requestId: s.requestId + 1,
       startAt: startAt ?? null,
     })),
   setQueue: (queue) => set({ queue }),
-  close: () => set({ current: null, dismissed: true }),
+  close: () => set({ current: null }),
 }));

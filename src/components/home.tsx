@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useCatalog } from "./providers";
 import { useLibrary, usePlayer } from "@/lib/store";
-import { StoryCard } from "./story-card";
+import { StoryCard, StorySkeletons } from "./story-card";
 import { authorBn, catalogGenres } from "@/lib/editorial";
 import { duration, slugify } from "@/lib/utils";
 import { PersonPortrait } from "./portrait";
@@ -26,7 +26,7 @@ import { rankedUploads } from "@/lib/discovery";
 import type { Story } from "@/lib/types";
 import { EmptyState } from "./shared";
 
-import {editorialPicks} from "@/lib/shelves";
+import { editorialPicks, latestStories } from "@/lib/shelves";
 import {useEffect,useState} from "react";
 import {browse} from "./browse";
 
@@ -100,27 +100,27 @@ function FeaturedStory({ story, queue }: { story: Story; queue: string[] }) {
 export function Home() {
   const { stories, source, homepage, resources } = useCatalog(),
     data = useLibrary((s) => s.data);
-  const hero =
-    stories.find((s) => s.id === homepage?.featuredVideoId) ||
-    stories.find((s) => s.featured) ||
-    stories.find((s) => s.id === "A5YgdQUtBoE") ||
-    stories.find((s) => s.id === "cMy63zEbB_s") ||
-    stories[0];
-  const latest = rankedUploads(stories, "latest").slice(0, 8);
+  const latest = latestStories(stories);
+  const hero = latest[0] ?? stories.find(s => s.format === "story");
+  const [loadingPersonal, setLoadingPersonal] = useState(false);
   const [personal,setPersonal]=useState<Story[]>([]);
   const [matches,setMatches]=useState<{story:Story;reasons:string[]}[]>([]);
   const enabled=data.personalized!==false;
-  const context=JSON.stringify({kind:"shelf",interests:enabled?data.interests:[],ids:data.consent?data.history.slice(0,60).map(h=>h.id):[],
+  const context=JSON.stringify({kind:"shelf",personalized:enabled,interests:enabled?data.interests:[],ids:data.consent?data.history.slice(0,60).map(h=>h.id):[],
     completed:enabled?data.completed:[],authors:enabled?data.savedAuthors:[],artists:enabled?data.savedArtists:[],series:enabled?data.followedSeries||[]:[],
     minutes:enabled?data.preferredMinutes||0:0,saved:enabled?[...new Set([...data.favorites,...data.playlists.flatMap(p=>p.storyIds)])].slice(0,500):[]});
   useEffect(()=>{
     const body=JSON.parse(context);
     setMatches([]);setPersonal([]);
-    if(!body.minutes&&![body.ids,body.interests,body.authors,body.artists,body.series,body.saved].some(v=>v.length))return;
+    const loading = Boolean(body.minutes || [body.ids,body.interests,body.authors,body.artists,body.series,body.saved].some(v=>v.length));
+    setLoadingPersonal(loading);
+    if (!loading) return;
     const controller=new AbortController();
     browse<{history:Story[];picks:typeof matches}>(body,controller.signal).then(r=>{
       if(!controller.signal.aborted){setPersonal(r.history);setMatches(r.picks)}
-    }).catch(()=>{});
+    }).catch(()=>{}).finally(() => {
+      if (!controller.signal.aborted) setLoadingPersonal(false);
+    });
     return ()=>controller.abort();
   },[context]);
   const continueStories = (data.consent?data.history:[])
@@ -158,83 +158,17 @@ export function Home() {
     );
   return (
     <>
-      {resources?.announcements?.slice(0, 2).map((a) => (
-        <div className="info-note" id={a.slug} key={a.slug}>
-          <Info size={16} />
-          <div>
-            <strong>{a.name}</strong>
-            {a.description ? <p>{a.description}</p> : null}
-            <a href={a.source} className="gold" target="_blank" rel="noreferrer">
-              Official announcement source
-            </a>
-          </div>
-        </div>
-      ))}
-      {homepage?.announcement && (
-        <div className="info-note">
-          <Info size={16} />
-          <span>{homepage.announcement}</span>
-        </div>
-      )}
-      <FeaturedStory
+      {hero && <FeaturedStory
         story={hero}
         queue={[hero.id, ...latest.filter((s) => s.id !== hero.id).map((s) => s.id)]}
-      />
-      {!!continueStories.length && (
-        <StoryShelf title="Continue listening" href="/library/history" stories={continueStories} />
-      )}
+      />}
+      <StoryShelf title="Latest stories" href="/latest" stories={latest} />
       <StoryShelf
-        title={
-          mostViewed.length ? (source === "youtube-api" ? "Most popular" : "Most viewed") : "Story picks"
-        }
-        subtitle={
-          mostViewed.length && source === "reference-catalog" ? "Among recent uploads on YouTube" : undefined
-        }
+        title={mostViewed.length ? "Most popular" : "Story picks"}
+        subtitle={mostViewed.length && source === "reference-catalog" ? "Among recent uploads on YouTube" : undefined}
         href={mostViewed.length ? "/trending" : "/stories"}
         stories={mostViewed.length ? mostViewed : picks}
       />
-      <section className="genre-section">
-        <SectionHeading title="Browse genres" href="/genres" />
-        <div className="genre-grid">
-          {genres.slice(0, 6).map((g) => {
-            return (
-              <Link
-                href={`/genre/${g.slug}`}
-                key={g.slug}
-                className={`genre-tile genre-${g.slug}`}
-                style={{ "--genre-color": g.color } as CSSProperties}
-              >
-                <GenreMark slug={g.slug} />
-                <div>
-                  <span lang="bn">{g.bn}</span>
-                  <h3>{g.name}</h3>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-      <StoryShelf title="Most recent" href="/latest" stories={latest} />
-      <section className="editorial-banner">
-        <Link href="/about" className="editorial-cover">
-          <Image
-            src={artwork("/images/gmt-official-cover.jpeg")}
-            width={110}
-            height={110}
-            alt="Goppo Mir-er Thek original cover artwork"
-          />
-        </Link>
-        <div>
-          <span className="eyebrow">গপ্পো মীরের ঠেক</span>
-          <h2 lang="bn">চোখ বন্ধ করুন। গল্প শুরু হোক।</h2>
-          <p lang="bn" className="header-quote">
-            কিছু ভয়, কিছু রহস্য, কিছু হাসি, কিছু প্রেম — গপ্পো মীরের ঠেক।
-          </p>
-        </div>
-        <Link href="/about" className="button button-outline">
-          Meet the storyteller <Headphones size={16} />
-        </Link>
-      </section>
       <section className="authors-section">
         <SectionHeading title="Featured authors" href="/authors" />
         <div className="author-home-grid">
@@ -256,7 +190,80 @@ export function Home() {
           ))}
         </div>
       </section>
-      {recommendations.length ? (
+      {resources?.announcements?.slice(0, 2).map((a) => (
+        <div className="info-note" id={a.slug} key={a.slug}>
+          <Info size={16} />
+          <div>
+            <strong>{a.name}</strong>
+            {a.description ? <p>{a.description}</p> : null}
+            <a href={a.source} className="gold" target="_blank" rel="noreferrer">
+              Official announcement source
+            </a>
+          </div>
+        </div>
+      ))}
+      {homepage?.announcement && (
+        <div className="info-note">
+          <Info size={16} />
+          <span>{homepage.announcement}</span>
+        </div>
+      )}
+      {loadingPersonal && data.consent && data.history.some(h => !h.completed && h.position > 0) && (
+        <section className="story-shelf">
+          <SectionHeading title="Continue listening" />
+          <StorySkeletons layout="shelf" count={Math.min(5, data.history.length)} />
+        </section>
+      )}
+      {!!continueStories.length && (
+        <StoryShelf title="Continue listening" href="/library/history" stories={continueStories} />
+      )}
+      <section className="genre-section">
+        <SectionHeading title="Browse genres" href="/genres" />
+        <div className="genre-grid">
+          {genres.slice(0, 6).map((g) => {
+            return (
+              <Link
+                href={`/genre/${g.slug}`}
+                key={g.slug}
+                className={`genre-tile genre-${g.slug}`}
+                style={{ "--genre-color": g.color } as CSSProperties}
+              >
+                <GenreMark slug={g.slug} />
+                <div>
+                  <span lang="bn">{g.bn}</span>
+                  <h3>{g.name}</h3>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+      <section className="editorial-banner">
+        <Link href="/about" className="editorial-cover">
+          <Image
+            src={artwork("/images/gmt-official-cover.jpeg")}
+            width={110}
+            height={110}
+            alt="Goppo Mir-er Thek original cover artwork"
+          />
+        </Link>
+        <div>
+          <span className="eyebrow">গপ্পো মীরের ঠেক</span>
+          <h2 lang="bn">চোখ বন্ধ করুন। গল্প শুরু হোক।</h2>
+          <p lang="bn" className="header-quote">
+            কিছু ভয়, কিছু রহস্য, কিছু হাসি, কিছু প্রেম — গপ্পো মীরের ঠেক।
+          </p>
+        </div>
+        <Link href="/about" className="button button-outline">
+          Meet the storyteller <Headphones size={16} />
+        </Link>
+      </section>
+      {loadingPersonal && enabled ? (
+        <section className="story-shelf">
+          <SectionHeading title="Made for you" />
+          <StorySkeletons layout="shelf" count={5} />
+        </section>
+      ) : recommendations.length ? (
         <StoryShelf title="Made for you" subtitle={matches[0]?.reasons.slice(0,2).join(" · ")} href="/explore" stories={recommendations} />
       ) : null}
       {mostLiked.length ? (

@@ -11,10 +11,10 @@ export function nativePlayer(element:HTMLMediaElement,audio:boolean,onError:()=>
           getCurrentTime: () => element.currentTime,
           getDuration: () => (Number.isFinite(element.duration) ? element.duration : 0),
           getPlayerState: () => (element.paused ? 2 : 1),
-          setVolume: (value) => {
-            if (element.muted && value > 0) element.muted = false;
-            element.volume = value / 100;
-          },
+          getVolume: () => Math.round(element.volume * 100),
+          isMuted: () => element.muted,
+          unMute: () => { element.muted = false; },
+          setVolume: (value) => { element.volume = value / 100; },
           setPlaybackRate: (rate) => {
             element.playbackRate = rate;
           },

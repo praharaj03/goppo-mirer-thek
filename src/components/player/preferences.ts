@@ -1,6 +1,6 @@
 import {useRef,useEffect} from "react";
 import {useLibrary} from "@/lib/store";
-export function usePreferences(speed:number,volume:number){
+export function usePreferences(speed:number,volume:number | null){
   const preferences = useRef({ speed, volume });
   useEffect(() => {
     preferences.current = { speed, volume };

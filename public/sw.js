@@ -1,5 +1,6 @@
-const CACHE="gmt-static-v4";
+const CACHE="gmt-static-v5";
 const OFFLINE="/offline.html";
+const OFFLINE_ART="/offline-lake.webp";
 self.addEventListener("notificationclick", event => {
   event.notification.close();
   const target = new URL(event.notification.data?.href || "/", self.location.origin);
@@ -9,13 +10,17 @@ self.addEventListener("notificationclick", event => {
     return existing ? existing.focus() : self.clients.openWindow(target.href);
   }));
 });
-self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([OFFLINE,"/manifest.webmanifest"])));self.skipWaiting();});
+self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([OFFLINE,OFFLINE_ART,"/manifest.webmanifest"])));self.skipWaiting();});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("gmt-static-")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",event=>{
  const url=new URL(event.request.url);
  if(event.request.method!=="GET"||url.origin!==self.location.origin||url.pathname.startsWith("/api/"))return;
  if(event.request.mode==="navigate"){event.respondWith(fetch(event.request).catch(()=>caches.open(CACHE).then(cache=>cache.match(OFFLINE))));return;}
  if(url.search || event.request.headers.has("RSC"))return;
+ if(url.pathname===OFFLINE_ART){
+   event.respondWith(caches.open(CACHE).then(async cache=>(await cache.match(OFFLINE_ART)) || fetch(event.request)));
+   return;
+ }
  if(url.pathname==="/fonts/fonts.css"||/^\/_next\/static\/[\w./-]+\.css$/.test(url.pathname)){
    event.respondWith((async()=>{
      const cache=await caches.open(CACHE);

@@ -53,7 +53,7 @@ async function readCatalog(): Promise<Catalog> {
     const baseStories=records.length?records.map(record=>({...normalizeStory(record.id,record.youtube.officialTitle,record.youtube),fetchedAt:record.fetchedAt.toISOString()})):sync?.value?[]:fallback.stories;
     const stories = baseStories.map(story => {
       const edit = byId.get(story.id);
-      const editorial = edit ? Object.fromEntries(Object.entries(edit).filter(([key]) => ["title", "titleBn", "author", "artists", "genres", "character", "series", "format", "synopsis", "episode", "featured"].includes(key))) : {};
+      const editorial = edit ? Object.fromEntries(Object.entries(edit).filter(([key]) => ["title", "titleBn", "author", "artists", "genres", "character", "work","seriesOrder", "series", "format", "synopsis", "episode", "featured"].includes(key))) : {};
       const format = editorial.format ?? story.format;
       return { ...story, ...editorial, format: format === "short" ? "story" : format, editorialSource: edit?.source||story.editorialSource } as Story;
     });

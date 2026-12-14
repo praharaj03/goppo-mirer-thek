@@ -4,7 +4,7 @@ import {storyAuthors} from "./people";
 import type {Story} from "./types";
 
 const concepts:Record<string,string[]>={
- ...aliases,horror:["ভৌতিক","ভয়","ভূত","bhoutik","bhoy","bhoot","bhuter","scary","spooky","ghost","haunted","horror"],
+ ...aliases,horror:["ভৌতিক","voutik","bhoutik","ভয়","ভূত","bhoutik","bhoy","bhoot","bhuter","scary","spooky","ghost","haunted","horror"],
  mystery:["রহস্য","রহস্যময়","rohosyo","rahasya","mysterious","mystery"],
  detective:["গোয়েন্দা","goyenda","goenda","sleuth","detective"],
  mansion:["বাড়ি","রাজবাড়ি","zamindar","rajbari","mansion","estate","প্রাসাদ"],
@@ -41,7 +41,7 @@ export function findStories(stories:Story[],input:string,filters:StoryFilters={}
    const matches=keys.filter(k=>(Object.hasOwn(concepts,k)?[k,...concepts[k]]:[k]).some(v=>tokens.has(norm(v))||[...tokens].some(w=>near(norm(v),w))));
    const related=contextual&&seed?shared(s,seed):[];
    if(contextual&&!related.length)return [];
-   if(keys.some(k=>(["mir","feluda","taranath","byomkesh","sherlock"].includes(k)||genres.some(g=>g.slug===k))&&!matches.includes(k)))return [];
+   if(keys.some(k=>(["mir","feluda","taranath","byomkesh","sherlock","mansion"].includes(k)||genres.some(g=>g.slug===k))&&!matches.includes(k)))return [];
    if(keys.includes("mir")&&!s.artists.some(a=>/^mir\b/i.test(a)))return [];
    const vector=similarity.get(s.id)||0;
    if(!matches.length&&!related.length&&!limit&&vector<.5)return [];

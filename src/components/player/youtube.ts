@@ -7,6 +7,7 @@ export interface MediaPlayer {
   getPlayerState: () => number;
   getVolume?: () => number;
   isMuted?: () => boolean;
+  unMute?: () => void;
   setVolume: (volume: number) => void;
   setPlaybackRate: (rate: number) => void;
   destroy: () => void;

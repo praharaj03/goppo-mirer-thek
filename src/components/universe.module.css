@@ -1,0 +1,4 @@
+.graph svg{width:100%;touch-action:none;cursor:grab;max-height:65vh}
+.graph [role=button]{cursor:pointer}
+.graph [role=button]:hover rect,.graph [role=button]:focus rect{stroke:var(--gold);stroke-width:2px}
+@media(max-width:760px){.graph{display:none}}

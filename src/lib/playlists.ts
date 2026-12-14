@@ -1,10 +1,11 @@
+import {Contribution} from "./community-models";
 import { LibraryModel, UserPlaylistModel } from "./models";
 import type { PersonalPlaylist } from "./types";
 
 // A projection only reserves an ID. An obsolete projection can never disclose old content.
 export async function publicPlaylist(id:string):Promise<PersonalPlaylist|null>{
   const owner=await UserPlaylistModel.findOne({id}).select("userId").lean();
-  if(!owner)return null;
+  if(!owner||await Contribution.exists({kind:"playlist",storyId:id,status:"hidden"}))return null;
   const doc=await LibraryModel.findOne({userId:owner.userId,"data.playlists.id":id})
     .select({"data.playlists":{$elemMatch:{id}},_id:0}).lean();
   const p=doc?.data?.playlists?.[0];

@@ -26,17 +26,17 @@ import { loadAPI, type MediaPlayer, youtubePlayer } from "./player/youtube";
 import { nativePlayer } from "./player/native";
 import { useQueueStories, navigate } from "./player/queue";
 import { Transport, VolumeControl } from "./player/controls";
+import {fading,audioMeter,stopAtEnd,useMediaSession,useSleepTimer} from "./player/night";
 import { usePreferences, savePosition } from "./player/preferences";
 export function Player() {
   const requestId = usePlayer((s) => s.requestId);
   const { stories:previews } = useCatalog(),
     current = usePlayer((s) => s.current),
-    dismissed = usePlayer((s) => s.dismissed),
-    activeQueue = usePlayer((s) => s.queue),
+    queue = usePlayer((s) => s.queue),
     play = usePlayer((s) => s.play),
     close = usePlayer((s) => s.close),
-    setQueue = usePlayer((s) => s.setQueue);
-  const stories=useQueueStories(previews,current,activeQueue,requestId,close);
+    updateQueue = usePlayer((s) => s.setQueue);
+  const stories = useQueueStories(previews, current, queue, requestId, close);
   const [playing, setPlaying] = useState(false),
     [position, setPosition] = useState(0),
     [total, setTotal] = useState(0),
@@ -44,44 +44,61 @@ export function Player() {
     [error, setError] = useState(""),
     [queueOpen, setQueueOpen] = useState(false),
     [speed, setSpeed] = useState(1),
-    [volume, setVolume] = useState(80);
+    [volume, setVolume] = useState<number | null>(null);
   const container = useRef<HTMLDivElement>(null),
     player = useRef<MediaPlayer | null>(null),
     drag = useRef<number | null>(null);
   const [volumeOpen, setVolumeOpen] = useState(false);
   const [hardwareVolume, setHardwareVolume] = useState(false);
   const podcastAudio = useRef<HTMLAudioElement>(null);
+  const preferences = usePreferences(speed, volume);
+  const lastVolumeWrite = useRef(0);
   useEffect(() => {
-    if (matchMedia("(pointer: coarse)").matches && navigator.maxTouchPoints > 0) {
+    // Touch capability doesn't tell us whether this browser allows media volume changes.
+    const probe = document.createElement("audio");
+    try {
+      probe.volume = 0.5;
+      setHardwareVolume(probe.volume !== 0.5);
+    } catch {
       setHardwareVolume(true);
-      setVolume(100);
     }
   }, []);
   const [ready, setReady] = useState(false);
-  const [previewQueue, setPreviewQueue] = useState(() => {
-    const first =
-      stories.find((s) => s.media?.audio) ||
-      stories.find((s) => s.id === "BGrdMnh2pEs") ||
-      stories[0];
-    return first
-      ? [
-          first.id,
-          ...stories
-            .filter((s) => s.id !== first.id && s.format === "story")
-            .slice(0, 8)
-            .map((s) => s.id),
-        ]
-      : [];
-  });
-  const queue = current ? activeQueue : previewQueue;
-  const selected = stories.find((s) => s.id === (current || queue[0]));
-  // Keep the dock and its audio controls mounted while queue details arrive.
-  const story = selected ?? (current ? previews[0] : undefined);
+  const rememberVolume = (level: number) => {
+    if (!Number.isFinite(level) || level < 0 || level > 100) return;
+    preferences.current.volume = level;
+    setVolume(level);
+  };
+  const readVolume = (p: MediaPlayer) => {
+    if (!p.getVolume) return;
+    const level = p.isMuted?.() ? 0 : Math.round(p.getVolume());
+    if (level !== preferences.current.volume) rememberVolume(level);
+  };
+  const applyVolume = (p: MediaPlayer, level: number) => {
+    if (hardwareVolume) return;
+    lastVolumeWrite.current = performance.now();
+    p.setVolume(level);
+    if (level > 0 && p.isMuted?.()) p.unMute?.();
+  };
+  const adjustVolume = (level: number) => {
+    rememberVolume(level);
+    if (ready && player.current) applyVolume(player.current, level);
+  };
+  const selected = stories.find((s) => s.id === current);
+  // Keep the last artwork in place during the exit animation and queue handoff.
+  const [lastStory, setLastStory] = useState<typeof selected>();
+  useEffect(() => {
+    if (selected) setLastStory(selected);
+  }, [selected]);
+  const story = selected ?? lastStory ?? previews[0];
   const media = selected?.media;
   const [failedAudio, setFailedAudio] = useState<number | null>(null);
   const podcast = media?.audio?.startsWith("https://sphinx.acast.com/");
   const useVideo = podcast && (expanded || failedAudio === requestId);
   const direct = useVideo ? undefined : media?.video || media?.audio;
+  const authorizedAudio=!!direct&&!media?.video;
+  useSleepTimer(player,!!current,authorizedAudio,ready);
+  useMediaSession(player,selected,authorizedAudio,ready);
   const handoff = useRef<{ position: number; playing: boolean; request: number } | null>(null);
   // Retain the podcast element (and its buffered media) during video playback.
   useEffect(() => {
@@ -106,6 +123,12 @@ export function Player() {
       const time = useAudioTime ? audio.currentTime : p?.getCurrentTime() ?? audio.currentTime;
       const playNow = !audio.paused || (ready && playing);
       handoff.current = { position: time, playing: playNow, request: requestId };
+      // Apply the video's latest level before the buffered podcast starts again.
+      if (ready && p && performance.now() - lastVolumeWrite.current > 350) readVolume(p);
+      if (!hardwareVolume && preferences.current.volume !== null) {
+        audio.volume = preferences.current.volume / 100;
+        if (audio.volume > 0) audio.muted = false;
+      }
       if (ready) p?.pauseVideo();
       if (Math.abs(audio.currentTime - time) > 0.1) audio.currentTime = time;
       if (playNow) void audio.play().catch(() => {});
@@ -121,7 +144,6 @@ export function Player() {
   };
   const saved = useLibrary((s) => !!story && s.data.favorites.includes(story.id));
   const toggle = useLibrary((s) => s.toggle);
-  const preferences=usePreferences(speed,volume);
   useEffect(() => {
     setReady(false);
     setQueueOpen(false);
@@ -131,7 +153,9 @@ export function Player() {
     if (!direct && !expanded && !resume) window.scrollTo({ top: 0, behavior: "instant" });
     let disposed = false;
     let interval: ReturnType<typeof setInterval> | undefined;
+    let volumeTimer: ReturnType<typeof setInterval> | undefined;
     let ticks = 0;
+    const meter=authorizedAudio?audioMeter(current):undefined;
     setError("");
     setPosition(resume?.position || 0);
     if (!resume) setTotal(0);
@@ -168,7 +192,18 @@ export function Player() {
             useLibrary.getState().data.consent
           )
             player.current?.seekTo(progress.position, true);
-          player.current?.setVolume(preferences.current.volume);
+          const p = player.current;
+          if (p) {
+            const level = preferences.current.volume;
+            if (level === null) readVolume(p);
+            else applyVolume(p, level);
+            // YouTube exposes getters but no volumechange event, even while paused.
+            if (!direct && p.getVolume) {
+              volumeTimer = setInterval(() => {
+                if (performance.now() - lastVolumeWrite.current > 350) readVolume(p);
+              }, 300);
+            }
+          }
           player.current?.setPlaybackRate(preferences.current.speed);
           setReady(true);
         },
@@ -185,7 +220,8 @@ export function Player() {
               updatedAt: new Date().toISOString(),
               completed: true,
             });
-            navigate(1);
+            meter?.flush(true);
+            if(!stopAtEnd())navigate(1);
           }
         },
         onError: () => {
@@ -211,7 +247,7 @@ export function Player() {
           else element.pause();
         };
         element.onvolumechange = () => {
-          if (!disposed) setVolume(element.muted ? 0 : Math.round(element.volume * 100));
+          if (!disposed && player.current && !fading()) readVolume(player.current);
         };
         element.onplay = () => events.onStateChange({ data: 1 });
         element.onpause = () => events.onStateChange({ data: 2 });
@@ -233,10 +269,7 @@ export function Player() {
           setPosition(audio.currentTime);
           return;
         }
-        if (p.getVolume && p.getPlayerState() === 1) {
-          const observed = p.isMuted?.() ? 0 : p.getVolume();
-          if (Number.isFinite(observed) && observed !== preferences.current.volume) setVolume(observed);
-        }
+        meter?.sample(pos,p.getPlayerState()===1);
         setPosition(pos);
         setTotal(dur);
         if (p.getPlayerState() === 1 && ++ticks % 15 === 0 && dur > 0)
@@ -250,8 +283,10 @@ export function Player() {
       }
     });
     return () => {
+      meter?.flush();
       disposed = true;
       if (interval) clearInterval(interval);
+      if (volumeTimer) clearInterval(volumeTimer);
       const p = player.current;
       if (p && typeof p.getCurrentTime === "function") {
         const pos = p.getCurrentTime(),
@@ -264,27 +299,25 @@ export function Player() {
     };
   }, [current, requestId, direct, media?.video, podcast, selected?.id]);
   useEffect(() => {
-    if (dismissed) {
+    if (!current) {
       setExpanded(false);
       setVolumeOpen(false);
       setQueueOpen(false);
     }
-  }, [dismissed]);
-  if (!story) return null;
+  }, [current]);
+  if (!story || !requestId) return null;
   const index = queue.indexOf(story.id);
-  const updateQueue = current ? setQueue : setPreviewQueue;
   const elapsed = current ? position : 0;
   const length = (current && total) || story.duration;
   const seek = (value: number) => {
     const offset = Math.max(0, Math.min(value, length));
-    if (!current) play(story.id, queue, offset);
-    else if (ready) {
+    if (ready) {
       player.current?.seekTo(offset, true);
       setPosition(offset);
     }
   };
   const startOrPause = () => {
-    if (!current || error) play(story.id, queue);
+    if (error) play(story.id, queue);
     else if (ready) {
       if (playing) player.current?.pauseVideo();
       else player.current?.playVideo();
@@ -293,7 +326,7 @@ export function Player() {
   return (
     <section
       className={`playback ${expanded ? "expanded" : ""}`}
-      inert={dismissed}
+      inert={!current}
       aria-label={direct ? "GMT story player" : "YouTube story player"}
     >
       {current && podcast && <audio key={requestId} ref={podcastAudio} preload="auto" hidden />}
@@ -343,7 +376,7 @@ export function Player() {
           )}
         </div>
       )}
-      <div className="player-dock" aria-busy={!selected}>
+      <div className="player-dock" aria-busy={!!current && !selected}>
         <div className="track">
           {current && (!direct || media?.video || podcast) ? (
             <button
@@ -494,7 +527,14 @@ export function Player() {
               Listen on YouTube
             </a>
           </div>
-          <VolumeControl {...{volume,hardwareVolume,volumeOpen,setVolumeOpen,setQueueOpen,setVolume,ready,player}}/>
+          <VolumeControl
+            volume={volume ?? 100}
+            hardwareVolume={hardwareVolume}
+            volumeOpen={volumeOpen}
+            setVolumeOpen={setVolumeOpen}
+            setQueueOpen={setQueueOpen}
+            setVolume={adjustVolume}
+          />
           <button className="icon-button" onClick={close} aria-label="Close player">
             <X size={18} />
           </button>

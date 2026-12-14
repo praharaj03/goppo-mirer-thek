@@ -12,6 +12,7 @@ import { routeMetadata, publicProfiles, siteOrigin } from "@/lib/seo";
 
 import { connectDB } from "@/lib/db";
 import { publicPlaylist } from "@/lib/playlists";
+import { SeriesProgress } from "@/components/series";
 import { Explorer } from "@/components/explorer";
 import { StoryDetail } from "@/components/story-detail";
 import { Directory, GenreDirectory, OfficialPlaylists } from "@/components/directories";
@@ -60,7 +61,7 @@ async function renderPage(params:Props["params"],query:Record<string,string>){
    if(!profile) notFound();
    return <Directory kind={kind} slug={profile.slug}/>;
  }
- if(route==="series"&&id){const {stories,resources}=await getCatalog();const name=resources?.series?.find(s=>s.slug===id)?.name||stories.find(s=>s.series&&slugify(s.series)===id)?.series;if(!name)notFound();return <Explorer initial={{series:name,sort:"oldest"}} title={name}/>;}
+ if(route==="series"&&id){const {stories,resources}=await getCatalog();const name=resources?.series?.find(s=>s.slug===id)?.name||stories.find(s=>s.series&&slugify(s.series)===id)?.series;if(!name)notFound();return <><SeriesProgress name={name}/><Explorer initial={{series:name,sort:"oldest"}} title={name}/></>;}
  if(route==="playlists"&&!id)return <OfficialPlaylists/>;
  if(route==="playlist"&&id){let shared:PersonalPlaylist|null=null;if(process.env.MONGODB_URI&&/^[\da-f-]{36}$/i.test(id)){try{await connectDB();shared=await publicPlaylist(id);}catch{}}return <PlaylistDetail id={id} shared={shared}/>;}
  if(route==="library"&&(!id||["history","favorites","watch-later","playlists","bookmarks"].includes(id)))return <LibraryPage section={id}/>;
