@@ -80,11 +80,18 @@ test("loading cards follow grid and list layouts until the filter results arrive
   await expect(page.locator(".story-list .story-card-title").first()).toBeVisible();
 });
 
-test("the portrait and keyboard volume slider use the GMT controls", async ({ page }) => {
+test("the sidebar loads the GMT logo", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const logo = page.locator(".brand img");
+  await expect(logo).toHaveAttribute("src", "/logo.png");
+  await expect(logo).toBeVisible();
+  await expect.poll(() => logo.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+});
+
+test("the keyboard volume slider uses the GMT controls", async ({ page }) => {
   await mockPlayer(page);
   await page.goto("/",{waitUntil:"domcontentloaded"});
   await page.getByRole("button", { name: "Listen now", exact: true }).click();
-  await expect(page.locator(".brand img")).toHaveAttribute("src", /mir-loader-portrait/);
   const volume = page.getByRole("slider", { name: "Volume" });
   await expect(volume).toHaveAttribute("aria-valuenow", "65");
   await volume.press("Home");

@@ -13,6 +13,8 @@ export async function mockPlayer(page: Page) {
           this.iframe.title = "Mock YouTube player";
           this.iframe.src = "about:blank";
           this.iframe.dataset.volume = "65";
+          this.iframe.dataset.rate = "1";
+          this.iframe.addEventListener("change-speed", event => this.setPlaybackRate(event.detail));
           node.replaceWith(this.iframe);
           setTimeout(() => { options.events.onReady(); this.playVideo(); }, 0);
         }
@@ -26,7 +28,11 @@ export async function mockPlayer(page: Page) {
         setVolume(value) { this.iframe.dataset.volume = String(value); }
         isMuted() { return this.iframe.dataset.muted === "true"; }
         unMute() { this.iframe.dataset.muted = "false"; }
-        setPlaybackRate() {}
+        setPlaybackRate(rate) {
+          if (Number(this.iframe.dataset.rate) === rate) return;
+          this.iframe.dataset.rate = String(rate);
+          setTimeout(() => this.options.events.onPlaybackRateChange({ data: rate }), 0);
+        }
         destroy() { this.iframe.remove(); }
         getIframe() { return this.iframe; }
       }};

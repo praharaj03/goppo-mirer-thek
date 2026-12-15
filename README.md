@@ -6,6 +6,20 @@ A full-stack Bengali story-discovery library for public uploads from [Mir Afsar 
 
 Independent fan project. It is not an official GMT platform or a creator endorsement.
 
+## December 2026 expansion
+
+Read [Operations, database and API guide](docs/operations.md) and [Verification and security review](docs/verification.md) before enabling cloud features. See the [file inventory](docs/changes.md) for the combined workspace changes. Rotate the previously exposed Clerk secret before connecting production services.
+
+| Route | Purpose |
+| --- | --- |
+| `/explore`, `/search` | GMT Story Finder with Bengali, Banglish, English and optional embedding similarity |
+| `/universe` | Literary connections and accessible timelines based on catalog credits |
+| `/midnight` | Night listening, existing rain ambience, sleep timer and authorized audio controls |
+| `/wrapped` | Monthly or annual summary from opt-in playback samples |
+| `/requests` | Moderated fan suggestions and votes |
+| `/admin` | Role-specific review, moderation, audit, availability and aggregate engagement |
+| `/settings` | Personalization, release subscriptions, export and deletion |
+
 ## Run locally
 
 Requires Node.js 22 or later and npm.
@@ -64,7 +78,7 @@ Active pages check `/api/releases` every two minutes and when the page becomes v
 
 Clerk is enabled only when both keys exist. GMT’s sign-in form uses Clerk for authentication. Next.js `proxy.ts` installs Clerk middleware; every private API independently checks the verified session.
 
-Set **`ADMIN_USER_IDS`** to comma-separated Clerk IDs for the initial administrators. Alternatively, an administrator can assign `publicMetadata.role = "admin"` through `/admin`. This is a **Clerk user ID**, not a YouTube user/channel ID. Role checks use server-side Clerk metadata so revocations are not based solely on stale client claims.
+Set **`ADMIN_USER_IDS`** to comma-separated Clerk user IDs for bootstrap super administrators. Only super administrators can grant roles. Server checks read Clerk public metadata on each protected request.
 
 Legacy guest data migrates into the first signed-in account. Different accounts’ private data is isolated, and signing out clears the signed-in local library. On returning to the same account, a newer cloud revision takes precedence. Conflicting writes return `409` instead of overwriting another device; reload after reviewing the conflict message. Continuous realtime collaboration is not implemented.
 
@@ -82,13 +96,13 @@ For a recent-upload refresh:
 npm run sync -- --incremental
 ```
 
-Full sync follows all uploads and public playlists. Incremental sync refreshes the newest 150 uploads plus official playlists. The CLI loads `.env.local` and disconnects from MongoDB when finished. You can also use the protected full/incremental controls at `/admin`.
+Full sync follows all uploads and public playlists. Incremental sync refreshes up to 150 recent videos. The full job reconciles the archive and official playlists. The CLI loads `.env.local` and disconnects from MongoDB when finished. You can also use the protected full/incremental controls at `/admin`.
 
 Daily full synchronization is important: incremental refresh alone will not refresh old records throughout the archive before the retention limit.
 
 ### Scheduled synchronization
 
-`vercel.json` configures `/api/cron/sync` daily at **00:00 UTC / 05:30 India Standard Time**. Generate a secret:
+`vercel.json` schedules `/api/cron/sync` at 00:00 UTC and `/api/cron/incremental` at 12:00 UTC daily. Generate a secret:
 
 ```powershell
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -113,7 +127,7 @@ Set `CRON_SECRET` to that value in Vercel. The endpoint requires `Authorization:
 
 The public explorer combines bilingual/transliterated search with genre, author, artist, character, series, year, episode, duration, format, metric, and listening-state filters. It supports grid/list layouts, sorting, and pagination. Mood discovery and Surprise Me use explicit user preferences rather than inferred demographics.
 
-The video player remains visible during internal navigation, preserves official YouTube controls/advertising/branding, and links to YouTube when embedding fails. No audio extraction, unauthorized background playback, or media download is implemented. The native player supplies captions where available. Activity tracking requires the user’s “Remember my place” consent; explicit notes, ratings, favorites, and playlists are saved when the user chooses those actions.
+The video player remains visible during internal navigation, preserves official YouTube controls/advertising/branding, and links to YouTube when embedding fails. No audio extraction, unauthorized background playback, or media download is implemented. The YouTube embed provides its own captions where available. Authorized direct audio supports Media Session controls on compatible devices. Activity tracking requires the user’s “Remember my place” consent; explicit notes, ratings, favorites, and playlists are saved when the user chooses those actions.
 
 ## APIs
 
@@ -129,7 +143,7 @@ The video player remains visible during internal navigation, preserves official 
 | `PUT /api/admin/editorial` | Admin source-backed editorial draft/publish |
 | `/api/admin/resources/[kind]` | Admin GET/PUT/DELETE for profiles, genres, series, announcements |
 | `PUT /api/admin/settings` | Admin homepage/site settings |
-| `GET/PATCH /api/admin/users` | Admin Clerk member roles |
+| `GET/PATCH /api/admin/users` | Super administrator only for Clerk roles |
 | `GET/PATCH /api/admin/reports` | Admin contact-report review/status |
 | `GET /api/cron/sync` | Secret-authenticated scheduled synchronization |
 
@@ -139,25 +153,28 @@ Mutations validate payloads with Zod, scope personal records to the verified use
 
 The public GMT artwork store is in Mumbai. Its origin lives in src/lib/images.ts. Use the administrator resource form to upload JPEG, PNG or WebP artwork (up to 4 MiB and 20 megapixels) through POST /api/admin/images. The server checks the administrator, limits requests and re-encodes still images as WebP without metadata. Even drafts upload publicly. Detaching an image removes the reference only. Keep personal or confidential material out of this store.
 
-The server uses the connected project?s BLOB_READ_WRITE_TOKEN. Keep local credentials in ignored .env.local only. Never expose a write token through a public variable. To change providers, copy the public paths to the new origin, migrate stored upload URLs, and replace the upload adapter and allowed origin. Video and playlist artwork uses i.ytimg.com directly. Sync stores video IDs, and the first playlist video supplies its cover.
+The server uses the connected project’s BLOB_READ_WRITE_TOKEN. Keep local credentials in ignored .env.local only. Never expose a write token through a public variable. To change providers, copy the public paths to the new origin, migrate stored upload URLs, and replace the upload adapter and allowed origin. Video and playlist artwork uses i.ytimg.com directly. Sync stores video IDs, and the first playlist video supplies its cover.
 
-HTML uses per-request script nonces. Production disallows inline event handlers and dynamic evaluation. F12 and common inspect shortcuts are discouraged where supported. The browser remains under visitor control. Keep private data and authorization checks on the server. JSON writes require a matching Origin and limited bodies. The library limit is 2 MiB, and other JSON requests allow 64 KiB.
+HTML uses per-request script nonces. Production disallows inline event handlers and dynamic evaluation. Browser developer shortcuts remain available. The browser remains under visitor control. Keep private data and authorization checks on the server. JSON writes require a matching Origin and limited bodies. The library limit is 2 MiB, and other JSON requests allow 64 KiB.
 
 ## GMT release alerts
 
-Enable GMT release notifications in the bell or Settings. A second opt-in enables browser notifications on supported secure devices while the site is open. Unread releases appear on return. The site polls every two minutes with a five-minute shared YouTube refresh interval. Background tabs may be throttled. The bell lists new videos and published site announcements. Closing the bell marks the list as read.
+Enable GMT release notifications in the bell or Settings. A second opt-in enables browser notifications on supported secure devices while the site is open. Unread releases appear on return. The site polls every two minutes with a five-minute shared YouTube refresh interval. Background tabs may be throttled. The bell lists new videos and published site announcements. Closing the bell marks the list as read. Followed-only filtering uses saved authors, artists and series. Background push is a separate optional device registration. See [delivery limits](docs/operations.md#optional-services).
 
 ## Editorial review
 
-The reference catalog includes a small set of independently sourced literary associations. Unreviewed uploads are not automatically assigned invented genres or character adaptations. Administrators choose a story, verify credits/classifications against a source, and save a draft or publish it. Synchronization refreshes YouTube data without replacing editorial fields.
+The reference catalog includes a small set of independently sourced literary associations. Unreviewed uploads are not automatically assigned invented genres or character adaptations. Editors verify classifications against a source. Saving a draft or requesting review keeps published metadata intact. Publish explicitly to change the public catalog. Synchronization refreshes YouTube data without replacing editorial fields.
 
 Biographies/portraits are absent unless a verified, authorized source is provided. The supplied cover is displayed with attribution and is not a claim of creator endorsement. Obtain creator approval and review rights before a public launch.
 
 ## Verification
 
+See [local measurements and release checks](docs/verification.md). The two final local Lighthouse runs measured 88–93 on mobile and 100 on desktop. Clean staging verification is still required.
+
 ```powershell
 npm run typecheck
 npm test
+npm run lint
 npm run test:e2e
 npm run build
 ```
@@ -198,10 +215,10 @@ task.md                  Ongoing implementation and future-work checklist
 ## Current boundaries
 
 - No credentials are shipped. Cloud sync, Google/email sign-in, live comments, production admin writes, and complete archive enumeration activate after service setup.
-- Browser push delivery and creator-only YouTube Analytics OAuth are future optional work. No private analytics are exposed.
+- Background push is optional. Creator-only YouTube Analytics is disconnected and requires a separate channel-owner OAuth implementation before use.
 - Reference metadata is a sourced selection, not a complete editorial encyclopedia. Expand/review it after synchronization; absent biographies, official playlists, and unavailable metrics have explicit empty states.
 - Contact messages are saved to MongoDB for this website’s operator; this application does not email Mir or the GMT team.
-- Personal-data deletion removes the application library, not the separate Clerk account. Operators should document account-removal procedures and review the included policy pages for their deployment.
+- Personal deletion covers library, contributions, votes, reports and push registrations. Clerk accounts and separately submitted contact messages require separate handling.
 - The offline page does not display private notes. The service worker caches the offline shell, fonts and styles only.
 
 ## Artwork and attribution

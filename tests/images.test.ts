@@ -50,3 +50,5 @@ it("only sends the re-encoded WebP to the public store", async () => {
   expect(metadata.format).toBe("webp");
   expect(metadata.exif).toBeUndefined();
 });
+
+vi.mock("../src/lib/community-models",()=>({Audit:{create:vi.fn(async()=>({updateOne:vi.fn()}))}}));

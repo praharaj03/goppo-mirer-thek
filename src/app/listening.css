@@ -25,7 +25,7 @@ html {
   gap: 11px;
   flex: none;
 }
-.brand-portrait {
+.brand-logo {
   flex: none;
   width: 42px;
   height: 42px;
@@ -805,7 +805,7 @@ h3[lang="bn"] {
     padding-left: 12px;
     gap: 7px;
   }
-  .brand-portrait {
+  .brand-logo {
     width: 35px;
     height: 35px;
     font-size: 23px;

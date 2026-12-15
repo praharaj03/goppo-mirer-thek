@@ -3,7 +3,15 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
-  images: { unoptimized: true },
+  images: {
+    maximumRedirects: 0,
+    remotePatterns: [
+      new URL("https://zkfjxryzzo56eaps.public.blob.vercel-storage.com/images/**"),
+      new URL("https://zkfjxryzzo56eaps.public.blob.vercel-storage.com/uploads/**"),
+    ],
+    localPatterns: [{pathname:"/logo.png",search:""}],
+    minimumCacheTTL: 86400,
+  },
   async headers() {
     return [{ source: "/(.*)", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },

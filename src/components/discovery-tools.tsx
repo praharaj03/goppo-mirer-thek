@@ -1,10 +1,10 @@
 "use client";
 import Link from "@/components/ui/navigation-link";
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Shuffle, Sparkles, Play, Info } from "lucide-react";
+import { ChevronLeft, ChevronRight, Shuffle, Sparkles, Info } from "lucide-react";
 import { useCatalog } from "./providers";
-import { useLibrary, usePlayer } from "@/lib/store";
-import { PageHeading, EmptyState } from "./shared";
+import { useLibrary, } from "@/lib/store";
+import { PageHeading, } from "./shared";
 import { StoryCard } from "./story-card";
 import { filterStories } from "@/lib/discovery";
 import type { Story } from "@/lib/types";

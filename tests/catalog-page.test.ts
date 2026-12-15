@@ -18,7 +18,7 @@ it("features the latest released story even when newer promos fill the feed", ()
   expect(latestStories(home).map(s => s.id)).toEqual(["new", "old"]);
 });
 it("limits globally serialized data and keeps the ordered queue across pages",()=>{
- expect(shellCatalog(catalog).stories.length).toBeLessThanOrEqual(9);
+ expect(shellCatalog(catalog).stories.length).toBe(0);
  expect(routeCatalog(catalog,"settings").stories).toHaveLength(0);
  expect(routeCatalog(catalog,"home").stories.length).toBeLessThan(stories.length);
  const first=searchPage(stories,{}),next=searchPage(stories,{},2);

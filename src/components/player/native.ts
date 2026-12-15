@@ -24,6 +24,7 @@ export function nativePlayer(element:HTMLMediaElement,audio:boolean,onError:()=>
               element.onpause =
               element.onended =
               element.onvolumechange =
+              element.onratechange =
               element.onloadedmetadata =
               element.onerror =
                 null;

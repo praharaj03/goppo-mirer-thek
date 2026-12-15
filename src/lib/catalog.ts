@@ -52,10 +52,11 @@ async function readCatalog(): Promise<Catalog> {
     const byId = new Map(metadata.map(m => [m.videoId, m]));
     const baseStories=records.length?records.map(record=>({...normalizeStory(record.id,record.youtube.officialTitle,record.youtube),fetchedAt:record.fetchedAt.toISOString()})):sync?.value?[]:fallback.stories;
     const stories = baseStories.map(story => {
+      story=creditedStory(story);
       const edit = byId.get(story.id);
       const editorial = edit ? Object.fromEntries(Object.entries(edit).filter(([key]) => ["title", "titleBn", "author", "artists", "genres", "character", "work","seriesOrder", "series", "format", "synopsis", "episode", "featured"].includes(key))) : {};
       const format = editorial.format ?? story.format;
-      return { ...story, ...editorial, format: format === "short" ? "story" : format, editorialSource: edit?.source||story.editorialSource } as Story;
+      return { ...story, ...editorial,...(edit?.author?{authors:undefined}:{}), format: format === "short" ? "story" : format, editorialSource: edit?.source||story.editorialSource } as Story;
     });
     const available = new Set(stories.map(story => story.id));
     const videoPlaylists = playlists.flatMap(({data}) => {
@@ -82,7 +83,7 @@ async function loadCatalog():Promise<Catalog>{
     for (const profile of profiles) if (profile.image && !isUpload(profile.image)) delete profile.image;
   }
   if(catalog.source==="reference-catalog")stories=await withRecentUploads(stories);
-  stories = stories.map(creditedStory);
+  if(catalog.source==="reference-catalog")stories = stories.map(creditedStory);
   for(const kind of ["artists","authors"]){
     if(!catalog.resources?.[kind])continue;
     catalog.resources[kind]=catalog.resources[kind].map(profile=>({
@@ -111,3 +112,5 @@ export const getCatalog=cache(()=>{
   }
   return snapshot.value;
 });
+
+export function invalidateCatalog(){snapshot=undefined}

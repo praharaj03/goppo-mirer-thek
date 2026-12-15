@@ -39,3 +39,10 @@ self.addEventListener("fetch",event=>{
  if(!/^\/fonts\/[\w-]+\.woff2$/.test(url.pathname))return;
  event.respondWith(caches.open(CACHE).then(async cache=>{const cached=await cache.match(event.request);if(cached)return cached;const response=await fetch(event.request);if(response.ok&&!response.redirected&&response.headers.get("Content-Type")?.includes("woff2"))await cache.put(event.request,response.clone());return response;}));
 });
+
+self.addEventListener("push",event=>{
+ if(!event.data)return;
+ const {title,href}=event.data.json();
+ if(typeof title!=="string"||typeof href!=="string"||new URL(href,self.location.origin).origin!==self.location.origin)return;
+ event.waitUntil(self.registration.showNotification("Goppo Mir-er Thek",{body:title,tag:"gmt-release",data:{href}}));
+});

@@ -1,0 +1,43 @@
+{
+  "files": {
+    "includes": [
+      "src/**/*.ts",
+      "src/**/*.tsx",
+      "scripts/**/*.ts",
+      "tests/**/*.ts",
+      "public/sw.js"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 110
+  },
+  "linter": {
+    "rules": {
+      "preset": "none",
+      "correctness": {
+        "noUnreachable": "error",
+        "noInvalidUseBeforeDeclaration": "error",
+        "noUnusedImports": "warn",
+        "noConstAssign": "error",
+        "noUnsafeFinally": "error",
+        "noUnreachableSuper": "error",
+        "useYield": "error",
+        "noInvalidConstructorSuper": "error",
+        "noSelfAssign": "error"
+      },
+      "security": {
+        "noDangerouslySetInnerHtmlWithChildren": "error",
+        "noGlobalEval": "error"
+      },
+      "suspicious": {
+        "noDoubleEquals": "error",
+        "noDuplicateObjectKeys": "error",
+        "noDuplicateParameters": "error",
+        "noDuplicateJsxProps": "error",
+        "noAsyncPromiseExecutor": "error",
+        "noDebugger": "error"
+      }
+    }
+  }
+}

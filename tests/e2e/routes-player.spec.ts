@@ -101,7 +101,7 @@ test("phone playback menus stay above the controls after rotation", async ({ pag
   await expect(page.locator(".mobile-bottom")).toBeVisible();
 });
 
-test("podcast and video volume follow the same slider across player sizes", async ({ page }) => {
+test("podcast and video sync volume and playback speed with the dock across player sizes", async ({ page }) => {
   await mockPlayer(page);
   const story = {
     id: "testaudio01", slug: "test-audio", title: "Audio fixture", author: "Test author",
@@ -123,7 +123,13 @@ test("podcast and video volume follow the same slider across player sizes", asyn
   const dock = page.locator(".player-dock");
   const volume = dock.getByRole("slider", {name:"Volume", exact:true});
   const audio = page.locator(".playback audio");
+  const speed = dock.getByRole("combobox", { name: "Playback speed" });
   await expect(dock.getByRole("button", {name:"Pause", exact:true})).toBeVisible();
+  await speed.selectOption("1.5");
+  await expect(audio).toHaveJSProperty("playbackRate", 1.5);
+  await expect(speed).toHaveValue("1.5");
+  await audio.evaluate(el => { (el as HTMLAudioElement).playbackRate = 1.25; });
+  await expect(speed).toHaveValue("1.25");
   await audio.evaluate(el => { (el as HTMLAudioElement).volume = 0.43; });
   await expect(volume).toHaveAttribute("aria-valuenow", "43");
   await volume.press("ArrowRight");
@@ -131,10 +137,20 @@ test("podcast and video volume follow the same slider across player sizes", asyn
   await dock.getByRole("button", {name:"Maximize video"}).click();
   const frame = page.locator(".player-video iframe");
   await expect(frame).toHaveAttribute("data-volume", "44");
+  await expect(frame).toHaveAttribute("data-rate", "1.25");
+  await speed.selectOption("1.75");
+  await expect(frame).toHaveAttribute("data-rate", "1.75");
+  await expect(speed).toHaveValue("1.75");
+  await dock.getByRole("button", { name: "Pause", exact: true }).click();
+  await frame.evaluate(el => el.dispatchEvent(new CustomEvent("change-speed", { detail: 1.35 })));
+  await expect(frame).toHaveAttribute("data-rate", "1.35");
+  await expect(speed).toHaveValue("1.35");
   await frame.evaluate(el => el.setAttribute("data-volume", "27"));
   await expect(volume).toHaveAttribute("aria-valuenow", "27");
   await dock.getByRole("button", {name:"Minimize video"}).click();
   await expect(audio).toHaveJSProperty("volume", 0.27);
+  await expect(audio).toHaveJSProperty("playbackRate", 1.35);
+  await expect(speed).toHaveValue("1.35");
   await expect(volume).toHaveAttribute("aria-valuenow", "27");
 });
 

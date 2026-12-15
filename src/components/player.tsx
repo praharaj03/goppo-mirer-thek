@@ -28,6 +28,8 @@ import { useQueueStories, navigate } from "./player/queue";
 import { Transport, VolumeControl } from "./player/controls";
 import {fading,audioMeter,stopAtEnd,useMediaSession,useSleepTimer} from "./player/night";
 import { usePreferences, savePosition } from "./player/preferences";
+const speedPresets = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+
 export function Player() {
   const requestId = usePlayer((s) => s.requestId);
   const { stories:previews } = useCatalog(),
@@ -64,6 +66,11 @@ export function Player() {
     }
   }, []);
   const [ready, setReady] = useState(false);
+  const rememberSpeed = (rate: number) => {
+    if (!Number.isFinite(rate) || rate <= 0) return;
+    preferences.current.speed = rate;
+    setSpeed(rate);
+  };
   const rememberVolume = (level: number) => {
     if (!Number.isFinite(level) || level < 0 || level > 100) return;
     preferences.current.volume = level;
@@ -130,6 +137,7 @@ export function Player() {
         if (audio.volume > 0) audio.muted = false;
       }
       if (ready) p?.pauseVideo();
+      audio.playbackRate = preferences.current.speed;
       if (Math.abs(audio.currentTime - time) > 0.1) audio.currentTime = time;
       if (playNow) void audio.play().catch(() => {});
     } else if (podcast && ready && player.current && failedAudio !== requestId && expanded !== next) {
@@ -207,6 +215,9 @@ export function Player() {
           player.current?.setPlaybackRate(preferences.current.speed);
           setReady(true);
         },
+        onPlaybackRateChange: (event: { data: number }) => {
+          if (!disposed) rememberSpeed(event.data);
+        },
         onStateChange: (event: { data: number }) => {
           if (disposed) return;
           if (event.data === 1 || event.data === 2 || event.data === 0) finishSwitch();
@@ -242,6 +253,7 @@ export function Player() {
         element.setAttribute("playsinline", "");
         element.onloadedmetadata = () => {
           if (disposed) return;
+          element.onratechange = () => events.onPlaybackRateChange({ data: element.playbackRate });
           events.onReady();
           if (resume?.playing !== false) void element.play().catch(() => setPlaying(false));
           else element.pause();
@@ -309,6 +321,9 @@ export function Player() {
   const index = queue.indexOf(story.id);
   const elapsed = current ? position : 0;
   const length = (current && total) || story.duration;
+  const speeds = speedPresets.includes(speed)
+    ? speedPresets
+    : [...speedPresets, speed].sort((a, b) => a - b);
   const seek = (value: number) => {
     const offset = Math.max(0, Math.min(value, length));
     if (ready) {
@@ -435,12 +450,13 @@ export function Player() {
             value={speed}
             onChange={(e) => {
               const value = Number(e.target.value);
-              setSpeed(value);
-              if (ready) player.current?.setPlaybackRate(value);
+              // YouTube can adjust or ignore a requested rate. Display the confirmed value.
+              if (ready && player.current) player.current.setPlaybackRate(value);
+              else rememberSpeed(value);
             }}
             aria-label="Playback speed"
           >
-            {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((s) => (
+            {speeds.map((s) => (
               <option key={s} value={s}>
                 {s}×
               </option>

@@ -9,6 +9,8 @@
   },
   "type": "module",
   "scripts": {
+    "lint": "biome lint src tests scripts public/sw.js",
+    "migrate": "tsx scripts/migrate.ts",
     "dev": "next dev --hostname 0.0.0.0",
     "build": "next build",
     "start": "next start --hostname 0.0.0.0",
@@ -26,8 +28,6 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "fast-xml-parser": "^5.12.1",
-    "framer-motion": "^12.23.26",
-    "gsap": "^3.14.2",
     "lucide-react": "^0.577.0",
     "mongoose": "^9.3.0",
     "motion": "^14.14.0",

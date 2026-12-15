@@ -30,7 +30,8 @@ export function PersonPortrait({
           alt=""
           width={portrait?.zoom ? 480 : 240}
           height={portrait?.zoom ? 480 : 240}
-          unoptimized
+          overrideSrc={src}
+          sizes="(max-width:760px) 100px, 180px"
           style={{
             objectPosition: portrait?.position,
             transformOrigin: portrait?.position,

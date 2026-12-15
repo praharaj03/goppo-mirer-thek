@@ -236,8 +236,8 @@ function AuthForm({ onDone, initial = "login" }: { onDone: () => void; initial?:
     <div className={styles.card}>
       <div className={styles.banner} lang="bn" style={{ "--gmt-banner": "url(" + artwork("/images/midnight-mansion.png") + ")" } as React.CSSProperties}>
         <Image
-          className="brand-portrait"
-          src={artwork("/images/mir-loader-portrait.jpg")}
+          className="brand-logo"
+          src="/logo.png"
           width={42}
           height={42}
           alt=""

@@ -86,7 +86,7 @@ export const useLibrary = create<LibraryStore>()(
       patch: (partial) => {
         if (
           Object.keys(partial).some(
-            (key) => !["consent", "notifications", "lastSeen", "personalized", "preferredMinutes", "goal", "interests"].includes(key),
+            (key) => !["alerts","consent", "notifications", "lastSeen", "personalized", "preferredMinutes", "goal", "interests"].includes(key),
           ) &&
           !requireLibrary()
         )

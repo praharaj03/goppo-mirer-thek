@@ -35,10 +35,11 @@ export interface Channel { title: string; description: string; subscribers: numb
 export interface PublicProfile {createdAt?:string;publishedAt?:string;slug:string;name:string;nameBn?:string;description?:string;image?:string;source:string;data?:Record<string,unknown>}
 export interface Catalog { search?:{queue:string[];total:number;options:ReturnType<typeof import("./catalog-page").facets>}; releaseVersion?:string; stories: Story[]; playlists: OfficialPlaylist[]; channel: Channel; lastSync: string | null; source: "youtube-api" | "reference-catalog"; resources?:Record<string,PublicProfile[]>; homepage?:{featuredVideoId?:string;announcement?:string};site?:{title?:string;tagline?:string} }
 export interface Progress { id: string; position: number; duration: number; updatedAt: string; completed: boolean }
-export interface PersonalPlaylist { id: string; name: string; description: string; storyIds: string[]; visibility: "private" | "public"; updatedAt: string }
+export interface PersonalPlaylist { discoverable?:boolean;coverId?:string; id: string; name: string; description: string; storyIds: string[]; visibility: "private" | "public"; updatedAt: string }
 export interface Bookmark { id: string; storyId: string; position: number; label: string }
 export interface ListeningSession {session:string;id:string;seconds:number;date:string;started:boolean;finished:boolean}
 export interface LibraryData {
+  alerts?:{stories:boolean;announcements:boolean;followedOnly:boolean;shorts:boolean;live:boolean};
   wrapped?:boolean;sessions?:ListeningSession[];
   personalized?:boolean; preferredMinutes?:number; followedSeries?:string[];
   favorites: string[]; watchLater: string[]; completed: string[];

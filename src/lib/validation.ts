@@ -2,8 +2,9 @@ import { z } from "zod";
 import { isUpload } from "./images";
 const id = z.string().regex(/^[\w-]{11}$/);
 const httpUrl = z.url({ protocol: /^https?$/ }).max(2048);
-const personalPlaylist = z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(100), description: z.string().max(1000), storyIds: z.array(id).max(2000), visibility: z.enum(["private", "public"]), updatedAt: z.string().datetime() });
+const personalPlaylist = z.object({ discoverable:z.boolean().optional(),coverId:id.optional(), id: z.string().uuid(), name: z.string().trim().min(1).max(100), description: z.string().max(1000), storyIds: z.array(id).max(2000), visibility: z.enum(["private", "public"]), updatedAt: z.string().datetime() }).transform(p=>({...p,discoverable:p.visibility==="public"&&!!p.discoverable,coverId:p.coverId&&p.storyIds.includes(p.coverId)?p.coverId:undefined}));
 export const librarySchema = z.object({
+  alerts:z.object({stories:z.boolean(),announcements:z.boolean(),followedOnly:z.boolean(),shorts:z.boolean(),live:z.boolean()}).optional(),
   wrapped:z.boolean().optional(),sessions:z.array(z.object({session:z.uuid(),id,seconds:z.number().int().min(1).max(7200),date:z.iso.datetime(),started:z.boolean(),finished:z.boolean()})).max(3000).optional(),
   personalized:z.boolean().optional(),preferredMinutes:z.number().int().min(0).max(600).optional(),followedSeries:z.array(z.string().max(150)).max(500).optional(),
   favorites: z.array(id).max(5000), watchLater: z.array(id).max(5000), completed: z.array(id).max(5000),

@@ -1,10 +1,9 @@
 "use client";
-import type { Release } from "@/lib/releases";
+import { matchingReleases,type Release } from "@/lib/releases";
 import { BrowserAlerts, useReleaseAlerts } from "./release-alerts";
-import { artwork } from "@/lib/images";
 import Link, { NavigationLoader } from "@/components/ui/navigation-link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import {
   UserRound,
   House,
@@ -76,8 +75,8 @@ const collections = [
 ];
 export function Brand() {
   return (
-    <Link className="brand" href="/" aria-label="Goppo Mir-er Thek home" lang="bn">
-      <Image className="brand-portrait" src={artwork("/images/mir-loader-portrait.jpg")} width={42} height={42} alt="" />
+    <Link className="brand" href="/" aria-label="গপ্পো মীরের ঠেক · Goppo Mir-er Thek home" lang="bn">
+      <Image overrideSrc="/logo.png" className="brand-logo" src="/logo.png" width={42} height={42} alt="" />
       <span className="brand-bengali">গপ্পো মীরের ঠেক</span>
     </Link>
   );
@@ -128,7 +127,7 @@ export function Shell({ children, authEnabled }: { children: ReactNode; authEnab
       .then(r=>r.json()).then(r=>setEvents(r.events||[])).catch(()=>{});
     return ()=>controller.abort();
   },[library.notifications,library.lastSeen,catalog.releaseVersion]);
-  const notifications=library.notifications?events.filter(e=>e.time>Date.parse(library.lastSeen||"")):[];
+  const notifications=matchingReleases(events,library);
   useReleaseAlerts(notifications);
   const nav = (items: typeof discover) =>
     items.map((item) => {

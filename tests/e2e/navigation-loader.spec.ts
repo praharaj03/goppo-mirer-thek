@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const [device, width] of [["desktop", 1440], ["mobile", 390]] as const) {
-  test(`centered portrait during ${device} navigation`, async ({ page }) => {
+  test(`centered logo during ${device} navigation`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     let release!: () => void;
     const gate = new Promise<void>(resolve => { release = resolve; });
@@ -24,10 +24,11 @@ for (const [device, width] of [["desktop", 1440], ["mobile", 390]] as const) {
       expect(box?.height).toBe(72);
       expect(box!.x + 36).toBeCloseTo(width / 2, 0);
       expect(box!.y + 36).toBeCloseTo(422, 0);
-      const portrait = loader.locator("img");
-      await expect(portrait).toHaveCSS("border-radius", "50%");
-      expect(await portrait.boundingBox()).toEqual({ x: width / 2 - 29, y: 422 - 29, width: 58, height: 58 });
-      await expect.poll(() => portrait.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      const logo = loader.locator("img");
+      await expect(logo).toHaveAttribute("src", "/logo.png");
+      await expect(logo).toHaveCSS("border-radius", "50%");
+      expect(await logo.boundingBox()).toEqual({ x: width / 2 - 29, y: 422 - 29, width: 58, height: 58 });
+      await expect.poll(() => logo.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
       await expect(loader).toHaveCSS("pointer-events", "none");
       await expect(loader.locator(".brand-loader-ring")).toHaveCSS("animation-name", "brand-loader-orbit");
     } finally {

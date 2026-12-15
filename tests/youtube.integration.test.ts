@@ -43,3 +43,18 @@ it("refreshes only regular videos once across concurrent release checks",async()
   const details=fetchPage.mock.calls.find(([url])=>url.pathname.endsWith("/videos"));
   expect(details?.[0].searchParams.get("id")?.split(",")).not.toContain(video(2).id);
 });
+
+it("incremental reconciliation skips older playlists and leaves the full sync clock alone",async()=>{
+ const calls:string[]=[];
+ vi.stubGlobal("fetch",vi.fn(async(url:URL)=>{
+ const path=url.pathname.split("/").at(-1)!;calls.push(path);
+ const items=path==="channels"?[{id:CHANNEL_ID,snippet:{title:"Channel",description:""},statistics:{}}]:path==="playlistItems"?[1,2].map(n=>({contentDetails:{videoId:video(n).id}})):[video(1)];
+ return Response.json({items});
+ }));
+ await syncYouTube("incremental");
+ expect(calls).toEqual(["channels","playlistItems","videos"]);
+ expect(mocks.playlistDelete).not.toHaveBeenCalled();
+ expect(mocks.storyMany).toHaveBeenCalledWith({id:{$in:[video(2).id]}},expect.any(Object));
+ const keys=mocks.settingsUpdate.mock.calls.map(([query])=>query.key);
+ expect(keys).toContain("lastIncrementalSync");expect(keys).not.toContain("lastFullSync");
+});

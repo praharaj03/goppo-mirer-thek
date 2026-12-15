@@ -1,4 +1,3 @@
-import { artwork } from "@/lib/images";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
@@ -26,14 +25,14 @@ export function BrandLoader({
     >
       <span className="brand-loader-circle" aria-hidden="true">
         <span className="brand-loader-ring" />
-        <Image
-          className="brand-loader-portrait"
-          src={artwork("/images/mir-loader-portrait.jpg")}
+        <Image overrideSrc="/logo.png"
+          className="brand-loader-logo"
+          src="/logo.png"
           alt=""
           width={pixels}
           height={pixels}
           style={{ width: pixels, height: pixels, borderRadius: "50%", objectFit: "cover" }}
-          priority
+          loading="eager"
         />
       </span>
       {withCaption ? (

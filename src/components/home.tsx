@@ -41,6 +41,8 @@ function FeaturedStory({ story, queue }: { story: Story; queue: string[] }) {
         src={artwork("/images/midnight-mansion.png")}
         fill
         preload
+        overrideSrc={artwork("/images/midnight-mansion.png")}
+        fetchPriority="high"
         sizes="(max-width: 760px) 100vw, 82vw"
         alt="Lantern-lit Bengali mansion in a midnight forest"
         className="hero-art"
@@ -242,6 +244,7 @@ export function Home() {
         <Link href="/about" className="editorial-cover">
           <Image
             src={artwork("/images/gmt-official-cover.jpeg")}
+            overrideSrc={artwork("/images/gmt-official-cover.jpeg")}
             width={110}
             height={110}
             alt="Goppo Mir-er Thek original cover artwork"

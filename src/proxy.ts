@@ -30,6 +30,7 @@ function secureResponse(request: NextRequest) {
   headers.set("Content-Security-Policy", policy);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", policy);
+  if(request.nextUrl.pathname.startsWith("/api/"))response.headers.set("Cache-Control","private, no-store");
   return response;
 }
 

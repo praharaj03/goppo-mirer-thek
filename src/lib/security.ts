@@ -4,7 +4,7 @@ import { RateLimitModel } from "./models";
 import { HttpError } from "./errors";
 export { HttpError } from "./errors";
 export async function requireUser() {
-  if (!process.env.CLERK_SECRET_KEY || !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) throw new HttpError(503, "Sign-in is not configured. You can still browse and save stories on this device.");
+  if (!process.env.CLERK_SECRET_KEY || !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) throw new HttpError(503, "Sign-in is not configured. You can still browse and play stories.");
   const { userId } = await auth();
   if (!userId) throw new HttpError(401, "Please sign in to sync your library.");
   return userId;

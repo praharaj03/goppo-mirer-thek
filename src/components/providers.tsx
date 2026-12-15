@@ -128,7 +128,7 @@ function LibrarySync() {
         );
         revision.current = result.revision;
         useLibrary.getState().replace(next, result.revision, userId);
-        last.current = JSON.stringify(result.data || {});
+        last.current = JSON.stringify(result.data || emptyLibrary);
         setLoaded(userId);
       })
       .catch(() => {
@@ -169,6 +169,8 @@ function LibrarySync() {
           if(response.status===409){
             setLoaded(null);
             generation.current++;
+            toast.error(result.error+" Export your local changes before reloading.",{duration:Infinity,action:{label:"Reload cloud copy",onClick:()=>window.location.reload()}});
+            return;
           }
           throw new Error(result.error);
         }

@@ -18,3 +18,10 @@ it("schedules a full run without a recent full timestamp",()=>{
  expect(dueMode(new Date(0).toISOString(),24,86400000)).toBe("full");
  expect(dueMode(new Date(0).toISOString(),24,60000)).toBe("incremental");
 });
+
+it("does not skip a daily job because yesterday's run finished after midnight",()=>{
+ const last="2026-12-14T00:08:00Z", next=Date.parse("2026-12-15T00:00:00Z");
+ expect(dueMode(last,24,next)).toBe("full");
+ expect(dueMode(last,48,next)).toBe("incremental");
+ expect(dueMode("invalid",24,next)).toBe("full");
+});

@@ -1,6 +1,6 @@
 ﻿# Goppo Mir-er Thek — Task checklist
 
-Updated: **14 December 2026** (Asia/Kolkata).
+Updated: **15 December 2026** (Asia/Kolkata).
 
 This is the main tracker for the original brief and future requests. A checked implementation has passed appropriate code checks; external services have separate live-verification tasks below.
 
@@ -9,14 +9,20 @@ This is the main tracker for the original brief and future requests. A checked i
 Keep fan identity, navigation, artwork, typography, player, rain and nonce CSP. Use isolated local builds and mocks. No deployment or production data changes.
 
 - [x] Baseline — typecheck, 63 tests, build and 6 Playwright checks passed. Home at 1440 and 390 px saved under `tmp/base*.png`. Uncompressed HTML bytes for home, stories, settings and story/cMy63zEbB_s were 188446, 187722, 126449 and 139469.
-- [ ] Phase 1 — isolate catalog payloads, pagination and cache, harden sync leases, quota, retention, library revisions, privacy and projections.
-- [ ] Phase 2 — split player responsibilities and routes, audit bundles, improve accessibility, mobile and offline states.
-- [ ] Phase 3 — test bilingual Finder, consent-aware recommendations and accessible literary graph against sourced records.
-- [ ] Phase 4 — verify Midnight, timer, authorized audio controls, series progress and consented Wrapped.
-- [ ] Phase 5 — verify moderation, requests, reviews, playlist privacy, alert preferences, roles, audit and dashboard.
-- [ ] Phase 6 — verify SEO, CI, migration and recovery instructions, final security checks, performance and visual comparison.
+- [x] Phase 1 local checks for route payloads, pagination, caching, lease ownership, quota and revision guards.
+- [ ] Validate full-archive reconciliation, retention and multi-device transactions on staging.
+- [x] Phase 2 local checks for player controls, route transitions, mobile sizing, drawer focus and offline behavior.
+- [ ] Verify playback on physical devices and reconcile original visual differences with the latest shared design.
+- [x] Phase 3 local Finder, recommendations, literary graph and mobile timeline tests.
+- [ ] Verify a configured embedding service with approved summaries.
+- [x] Phase 4 local checks for Midnight, sleep timer, series, consent and Wrapped calculation.
+- [ ] Verify real audio, background suspension, lock-screen controls, sharing and synchronized deletion.
+- [x] Phase 5 mocked checks for moderation conflicts, permissions, privacy, delivery claims and stale shelf projections.
+- [ ] Exercise live community, role, dashboard, audit, webhook, extra channel and Web Push workflows in staging.
+- [x] Phase 6 local type, lint, tests, production build, SEO, performance measurements and documentation.
+- [ ] Verify GitHub Actions, database recovery, credential rotation, deployed behavior and sustained mobile performance.
 
-Record typecheck, tests, build, browser checks and outstanding verification below. Older entries describe previous work only.
+Local checks are separate from production acceptance. Older entries describe previous work only.
 
 Phase 1 checks passed locally with 65 tests, typecheck, build and 6 Playwright checks. Archive and replica-set behavior still need staging. The homepage grew by 7,313 bytes on the small sample. Reduce shelf payloads next. Concurrent dock CSS and controls changed the screenshot baseline.
 
@@ -25,6 +31,12 @@ Phase 2 checks passed in an isolated build with 65 tests and 7 Playwright checks
 Phase 3 · 15 December — typecheck, 72 tests, production build and 4 browser checks passed. External embeddings were not configured. Latest-story hero, network indicator and collapsed player from other workspace work changed the previous visual baseline.
 
 Phase 4 · 15 December — typecheck, 76 tests, build and 5 browser checks passed. Real device audio, background timers and signed-in session sync remain unverified.
+
+Phase 5 · 15 December — typecheck, 87 tests, isolated build and 6 targeted browser checks passed. The timer now waits for hydration. The concurrent branding update changed the logo.
+
+Phase 6 · 15 December — typecheck, lint, production build and 89 tests passed following the UTC schedule correction. The production browser suite passed 44 checks and skipped one that needs Clerk. Both current hero baselines passed a repeat comparison. A local dependency audit found zero known vulnerabilities. Two optimized homepage checks scored 88 and 93 on mobile and 100 on desktop. Mobile still varies below target.
+
+See [evidence and remaining gates](docs/verification.md), [operations](docs/operations.md) and [changed files](docs/changes.md). Rotate the historical Clerk secret before enabling live services. No production rollout or database migration was performed for this expansion.
 
 ## Current verification
 
