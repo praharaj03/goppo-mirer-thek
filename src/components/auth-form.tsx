@@ -1,5 +1,5 @@
 "use client";
-import { artwork } from "@/lib/images";
+import { artwork, mirPortrait } from "@/lib/images";
 import Image from "next/image";
 import { HandleSSOCallback, useClerk, useSignIn, useSignUp, useUser } from "@clerk/nextjs";
 import { isClerkAPIResponseError } from "@clerk/nextjs/errors";
@@ -236,8 +236,8 @@ function AuthForm({ onDone, initial = "login" }: { onDone: () => void; initial?:
     <div className={styles.card}>
       <div className={styles.banner} lang="bn" style={{ "--gmt-banner": "url(" + artwork("/images/midnight-mansion.png") + ")" } as React.CSSProperties}>
         <Image
-          className="brand-logo"
-          src="/logo.png"
+          className="brand-portrait"
+          src={mirPortrait}
           width={42}
           height={42}
           alt=""

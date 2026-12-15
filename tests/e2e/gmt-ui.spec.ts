@@ -80,12 +80,16 @@ test("loading cards follow grid and list layouts until the filter results arrive
   await expect(page.locator(".story-list .story-card-title").first()).toBeVisible();
 });
 
-test("the sidebar loads the GMT logo", async ({ page }) => {
+test("the GMT favicon and sidebar portrait load separately", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  const logo = page.locator(".brand img");
-  await expect(logo).toHaveAttribute("src", "/logo.png");
-  await expect(logo).toBeVisible();
-  await expect.poll(() => logo.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/logo.png");
+  const icon = await page.request.get("/logo.png");
+  expect(icon.ok()).toBeTruthy();
+  expect(icon.headers()["content-type"]).toContain("image/png");
+  const portrait = page.locator(".brand img");
+  await expect(portrait).toHaveAttribute("src", /mir-loader-portrait\.jpg/);
+  await expect(portrait).toBeVisible();
+  await expect.poll(() => portrait.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 });
 
 test("the keyboard volume slider uses the GMT controls", async ({ page }) => {

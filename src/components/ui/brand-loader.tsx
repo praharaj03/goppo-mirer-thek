@@ -1,3 +1,4 @@
+import { mirPortrait } from "@/lib/images";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
@@ -25,9 +26,10 @@ export function BrandLoader({
     >
       <span className="brand-loader-circle" aria-hidden="true">
         <span className="brand-loader-ring" />
-        <Image overrideSrc="/logo.png"
-          className="brand-loader-logo"
-          src="/logo.png"
+        <Image
+          overrideSrc={mirPortrait}
+          className="brand-loader-portrait"
+          src={mirPortrait}
           alt=""
           width={pixels}
           height={pixels}

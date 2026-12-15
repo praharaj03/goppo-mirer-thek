@@ -1,6 +1,7 @@
 "use client";
 import { matchingReleases,type Release } from "@/lib/releases";
 import { BrowserAlerts, useReleaseAlerts } from "./release-alerts";
+import { mirPortrait } from "@/lib/images";
 import Link, { NavigationLoader } from "@/components/ui/navigation-link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
@@ -76,7 +77,7 @@ const collections = [
 export function Brand() {
   return (
     <Link className="brand" href="/" aria-label="গপ্পো মীরের ঠেক · Goppo Mir-er Thek home" lang="bn">
-      <Image overrideSrc="/logo.png" className="brand-logo" src="/logo.png" width={42} height={42} alt="" />
+      <Image overrideSrc={mirPortrait} className="brand-portrait" src={mirPortrait} width={42} height={42} alt="" />
       <span className="brand-bengali">গপ্পো মীরের ঠেক</span>
     </Link>
   );

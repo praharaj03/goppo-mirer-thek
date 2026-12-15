@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { artwork,imageOrigin } from "@/lib/images";
+import { imageOrigin } from "@/lib/images";
 import type { Metadata, Viewport } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { shellCatalog } from "@/lib/catalog-page";
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   title: { default: "Goppo Mir-er Thek", template: "%s · Goppo Mir-er Thek" },
   applicationName: "Goppo Mir-er Thek", manifest: "/manifest.webmanifest",
-  icons: { icon: artwork("/icon.svg"), apple: artwork("/icon-192.png") },
+  icons: { icon: { url: "/logo.png", type: "image/png" }, apple: "/logo.png" },
   ...(process.env.VERCEL_ENV === "preview" ? { robots: { index: false, follow: false } } : {}),
 };
 export const viewport:Viewport={width:"device-width",initialScale:1,themeColor:"#121212"};

@@ -7,6 +7,8 @@ export function artwork(path: string) {
   return imageOrigin + path;
 }
 
+export const mirPortrait = artwork("/images/mir-loader-portrait.jpg");
+
 export function isUpload(value: string) {
   return value.startsWith(imageOrigin + "/uploads/") &&
     /^[a-f0-9-]{36}\.webp$/.test(value.slice(imageOrigin.length + "/uploads/".length));
